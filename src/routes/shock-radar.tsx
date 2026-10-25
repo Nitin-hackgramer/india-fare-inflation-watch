@@ -13,7 +13,7 @@ import { DirectionIcon, SeverityBadge } from "@/components/shock/SeverityBadge";
 import { Button } from "@/components/ui/button";
 import { useIndexHistory, useShocks } from "@/hooks/useAirfareData";
 import { usePreferences } from "@/hooks/usePreferences";
-import { AIRLINES, ROUTES, airlineByCode, routeLabel } from "@/services/data/mockData";
+import { AIRLINES, ROUTES, airlineByCode, dataStatusLabel, routeLabel } from "@/services/data/mockData";
 import { rangeToDates } from "@/services/data/mockRepository";
 import type { FareShock } from "@/types";
 import type { CsvColumn } from "@/utils/csv";
@@ -46,7 +46,7 @@ const csv: CsvColumn<FareShock>[] = [
   { header: "windows_flagged", value: (s) => s.windows.map(formatWindow).join(" ") },
   { header: "windows_tested", value: (s) => s.cellsObserved },
   { header: "sample_size", value: (s) => s.sampleSize },
-  { header: "status", value: () => "DETECTED (cause not confirmed) · DEMO DATA" },
+  { header: "status", value: () => `DETECTED (cause not confirmed) · ${dataStatusLabel()}` },
 ];
 
 function ShockRadar() {

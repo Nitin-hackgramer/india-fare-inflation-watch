@@ -1,3 +1,4 @@
+import { dataset } from "@/services/data/mockData";
 import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -120,7 +121,7 @@ function Settings() {
           <dt className="text-muted-foreground">API base URL</dt>
           <dd className="num break-all">{appConfig.apiBaseUrl || "— (VITE_API_BASE_URL not set)"}</dd>
           <dt className="text-muted-foreground">Data mode</dt>
-          <dd>{appConfig.useMockData ? "DEMO DATA (mock service)" : "Live API"}</dd>
+          <dd>{appConfig.useMockData ? `${dataset.mode === "live" ? "LIVE DATA (collected file)" : "DEMO DATA (mock service)"}` : "Live API"}</dd>
           <dt className="text-muted-foreground">Supabase</dt>
           <dd>{appConfig.supabase.url ? "URL configured" : "Not configured (not required for the demo)"}</dd>
         </dl>

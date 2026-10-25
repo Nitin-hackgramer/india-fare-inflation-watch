@@ -1,7 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import type { DateRange } from "@/types";
-import { DEMO_END_DATE, DEMO_START_DATE } from "@/services/data/mockData";
+import { dataset } from "@/services/data/mockData";
 
 export function DateRangeInputs({ value, onChange, idPrefix }: { value: DateRange; onChange: (r: DateRange) => void; idPrefix: string }) {
   return (
@@ -12,7 +12,7 @@ export function DateRangeInputs({ value, onChange, idPrefix }: { value: DateRang
           id={`${idPrefix}-from`}
           type="date"
           className="h-8 w-[150px] text-xs"
-          min={DEMO_START_DATE}
+          min={dataset.start}
           max={value.to}
           value={value.from}
           onChange={(e) => e.target.value && onChange({ ...value, from: e.target.value })}
@@ -25,7 +25,7 @@ export function DateRangeInputs({ value, onChange, idPrefix }: { value: DateRang
           type="date"
           className="h-8 w-[150px] text-xs"
           min={value.from}
-          max={DEMO_END_DATE}
+          max={dataset.end}
           value={value.to}
           onChange={(e) => e.target.value && onChange({ ...value, to: e.target.value })}
         />

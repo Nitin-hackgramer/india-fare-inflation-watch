@@ -1,7 +1,7 @@
 /**
- * DEMO DATA — deterministic, seeded simulation of fare collection.
- * Nothing here is scraped or sourced from airlines, OTAs, CPI or MoSPI.
- * Every page derives its numbers from `generateRawObservations()`.
+ * DEMO DATA — deterministic, seeded simulation of fare collection (nothing here is scraped).
+ * Every page derives its numbers from `generateRawObservations()`. When public/data/observations.json
+ * exists, liveData.ts swaps the registries below for the real collected data (`dataset.mode === "live"`).
  */
 import type { AdvanceWindow, Airline, City, FareObservation, Route, SourceType } from "@/types";
 import { addDays } from "@/utils/date";
@@ -14,6 +14,10 @@ export const BASE_PERIOD = {
   from: DEMO_START_DATE,
   to: addDays(DEMO_START_DATE, BASE_PERIOD_DAYS - 1),
 };
+
+/** Active dataset window and mode. Demo by default; liveData.ts switches it to real data. */
+export const dataset = { mode: "demo" as "demo" | "live", start: DEMO_START_DATE, end: DEMO_END_DATE };
+export const dataStatusLabel = () => (dataset.mode === "live" ? "LIVE DATA" : "DEMO DATA");
 
 const city = (code: string, name: string): City => ({ code, name });
 export const CITIES: Record<string, City> = {
@@ -116,6 +120,9 @@ function seasonalFactor(dayIndex: number, iso: string): number {
 }
 
 let cache: FareObservation[] | null = null;
+export function setRawObservations(rows: FareObservation[]) {
+  cache = rows;
+}
 
 export function generateRawObservations(): FareObservation[] {
   if (cache) return cache;

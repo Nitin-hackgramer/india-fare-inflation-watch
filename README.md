@@ -289,3 +289,26 @@ npm run build
 **Supabase.** Run `supabase/schema.sql` in the Supabase SQL editor. The FastAPI service writes with the `service_role` key (Render env var, server-side only); the frontend never needs it.
 
 Requires Node.js 20+. Logo plane glyph from [Lucide](https://lucide.dev) (ISC licence).
+
+## Real fare data (no Supabase needed)
+
+The site shows **DEMO DATA** until `public/data/observations.json` exists and contains fares, then switches itself to **LIVE DATA**. The collector writes that file; a daily GitHub Action commits it and redeploys the site.
+
+| Source | Cost | Needs | Notes |
+| --- | --- | --- | --- |
+| [Aviasales Data API](https://support.travelpayouts.com/hc/en-us/articles/203956163) (Travelpayouts) | Free | free token → secret `TRAVELPAYOUTS_TOKEN` | Cached fares real users searched in the last 48 h; India coverage is not guaranteed. Probe first. |
+| Google Flights via [SerpApi](https://serpapi.com/blog/how-to-scrape-google-flights/) | Free tier (~250 searches/month, check their pricing page) | secret `SERPAPI_KEY` | Workflow uses 3 routes × 2 windows = 6 searches/day. |
+| Amadeus Flight Offers | Enterprise contract only (Self-Service closed 17 Jul 2026) | `AMADEUS_*` secrets | Untested. |
+| Permitted CSV feed | Free | airline / partner permission | `python collector/collect.py --source csv --csv feed.csv --source-id src-indigo` |
+| DGCA city-pair traffic | Free ([ODbL data](https://github.com/Vonter/india-aviation-traffic)) | — | Already used for the route basket and weights (`collector/routes.json`). |
+
+```sh
+# probe one route, writes nothing (costs a handful of free API calls)
+TRAVELPAYOUTS_TOKEN=... python collector/collect.py --source travelpayouts --dry-run --routes 1
+# collect for real
+TRAVELPAYOUTS_TOKEN=... python collector/collect.py --source travelpayouts
+```
+
+The dry run prints which airlines the source returned. Airlines a source does not return stay empty: ask the airline for permission or a feed rather than assuming coverage. Collection is non-stop, economy, one-way, lowest INR fare per airline for travel dates 1/7/15/30/45 days ahead. Supabase is optional: add `--store supabase` and run `supabase/schema.sql` first.
+
+Not yet included: India's new CPI (base 2024) tracks airfares ([overview](https://moneylife.in/article/inflation-math-gets-a-reset-january-cpi-to-track-airfares-ott-subscriptions-and-online-prices/79521.html)), which would be a good official benchmark; the MoSPI download endpoint has not been verified.

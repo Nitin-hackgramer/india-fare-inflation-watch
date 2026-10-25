@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Panel } from "@/components/dashboard/Panel";
-import { ADVANCE_WINDOWS, BASE_PERIOD, ROUTES, routeLabel } from "@/services/data/mockData";
+import { ADVANCE_WINDOWS, BASE_PERIOD, ROUTES, dataStatusLabel, dataset, routeLabel } from "@/services/data/mockData";
 import { METHOD_VERSION } from "@/utils/indexCalculation";
 import { formatDate, formatNumber, formatWindow } from "@/utils/format";
 
@@ -25,7 +25,7 @@ function Methodology() {
       <div role="note" className="rounded-md border border-primary/30 bg-accent/40 p-4">
         <p className="font-semibold text-heading">Prototype methodology · version {METHOD_VERSION}</p>
         <p className="mt-1 text-muted-foreground">
-          This page documents how the SIH26056 prototype computes its index on DEMO DATA. It is an illustrative design, not an official CPI or MoSPI methodology. A production
+          This page documents how the SIH26056 prototype computes its index on {dataStatusLabel()}. It is an illustrative design, not an official CPI or MoSPI methodology. A production
           index would need validation by MoSPI, real passenger-traffic weights from DGCA, and a formally reviewed treatment of quality change and seasonality.
         </p>
       </div>
@@ -54,7 +54,7 @@ function Methodology() {
                   <td className="py-2 pr-3 text-muted-foreground">
                     {r.origin.name} → {r.destination.name}
                   </td>
-                  <td className="num py-2 pr-3 text-right">{formatNumber(r.distanceKm)} km</td>
+                  <td className="num py-2 pr-3 text-right">{r.distanceKm ? `${formatNumber(r.distanceKm)} km` : "—"}</td>
                   <td className="num py-2 text-right">{(r.trafficWeight * 100).toFixed(0)}%</td>
                 </tr>
               ))}
@@ -126,7 +126,7 @@ function Methodology() {
 
       <Panel title="7. Data limitations and source coverage">
         <ul className="list-disc space-y-1.5 pl-5">
-          <li>All figures in this prototype are simulated DEMO DATA. No airline or OTA website is accessed.</li>
+          <li>{dataset.mode === "live" ? "Fares come only from authorised sources (free aggregator APIs, permitted feeds); no website is scraped. Coverage per airline depends on what each source returns." : "All figures in this prototype are simulated DEMO DATA. No airline or OTA website is accessed."}</li>
           <li>Five airline sources are modelled; OTA sources are placeholders. Low-cost carriers dominate the basket, as in the real market.</li>
           <li>Six routes do not represent all domestic travel; regional and tier-2 routes are not covered.</li>
           <li>Lowest-available fares ignore ancillaries (bags, seats), fare-family differences and tax changes.</li>

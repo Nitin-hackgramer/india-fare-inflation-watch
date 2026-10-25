@@ -1,3 +1,4 @@
+import { dataStatusLabel, dataset } from "@/services/data/mockData";
 import { createFileRoute } from "@tanstack/react-router";
 import { AlertTriangle, CheckCircle2, CircleSlash, Database, Info, XCircle } from "lucide-react";
 import { KpiCard } from "@/components/dashboard/KpiCard";
@@ -42,7 +43,7 @@ const when = (iso: string | null) => (iso ? formatDateTime(iso) : "—");
 
 const columns: Column<DataSourceStatus>[] = [
   { key: "name", header: "Source", cell: (s) => <span className="font-medium">{s.name}</span>, sortValue: (s) => s.name },
-  { key: "type", header: "Type", cell: (s) => (s.type === "ota" ? "OTA" : "Airline"), sortValue: (s) => s.type },
+  { key: "type", header: "Type", cell: (s) => ({ ota: "Aggregator / OTA", gds: "GDS", feed: "Partner feed", airline: "Airline" }[s.type]), sortValue: (s) => s.type },
   { key: "status", header: "Status", cell: (s) => <StatusPill status={s.status} />, sortValue: (s) => s.status },
   { key: "attempt", header: "Last attempt", cell: (s) => <span className="text-muted-foreground">{when(s.lastAttemptAt)}</span>, sortValue: (s) => s.lastAttemptAt ?? "" },
   { key: "success", header: "Last success", cell: (s) => <span className="text-muted-foreground">{when(s.lastSuccessAt)}</span>, sortValue: (s) => s.lastSuccessAt ?? "" },
@@ -62,7 +63,7 @@ const csv: CsvColumn<DataSourceStatus>[] = [
   { header: "failed_attempts", value: (s) => s.failedAttempts },
   { header: "success_rate", value: (s) => s.successRate?.toFixed(4) },
   { header: "error_summary", value: (s) => s.errorSummary },
-  { header: "data_status", value: () => "DEMO DATA" },
+  { header: "data_status", value: dataStatusLabel },
 ];
 
 function DataSources() {
@@ -76,8 +77,16 @@ function DataSources() {
       <div role="note" className="flex gap-2.5 rounded-md border border-warning/50 bg-warning/10 p-3 text-xs text-warning-foreground">
         <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
         <p>
-          <strong>DEMO DATA.</strong> Collection records below are simulated. No airline or OTA website is being accessed by this prototype. OTA sources are placeholders until
-          access is approved and an ingestion worker is built.
+          {dataset.mode === "live" ? (
+            <>
+              <strong>LIVE DATA.</strong> Fares come from the authorised sources below, collected daily by collector/collect.py. No website is scraped. A source with
+              no data is not configured yet; an airline missing from a source needs permission or a permitted feed.
+            </>
+          ) : (
+            <>
+              <strong>DEMO DATA.</strong> Collection records below are simulated. Add a free source token and run the collector (see README) to switch to real fares.
+            </>
+          )}
         </p>
       </div>
 

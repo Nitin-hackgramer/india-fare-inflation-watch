@@ -17,7 +17,7 @@ import { Button } from "@/components/ui/button";
 import { AIRLINE_COLORS } from "@/config/chartTheme";
 import { useAirlineSegments, useIndexHistory, useIndexSnapshot, useRouteContributions } from "@/hooks/useAirfareData";
 import { usePreferences } from "@/hooks/usePreferences";
-import { AIRLINES, airlineByCode, routeLabel } from "@/services/data/mockData";
+import { AIRLINES, airlineByCode, dataStatusLabel, routeLabel } from "@/services/data/mockData";
 import { rangeToDates } from "@/services/data/mockRepository";
 import type { AirlineSegmentSeries, DateRange, IndexObservation, IndexPeriod, RouteContribution } from "@/types";
 import type { CsvColumn } from "@/utils/csv";
@@ -55,7 +55,7 @@ const historyCsv: CsvColumn<IndexObservation>[] = [
   { header: "index_value", value: (r) => r.value.toFixed(4) },
   { header: "change_pct", value: (r) => r.changePct?.toFixed(4) },
   { header: "observation_count", value: (r) => r.observationCount },
-  { header: "data_status", value: () => "DEMO DATA" },
+  { header: "data_status", value: dataStatusLabel },
 ];
 
 /** Pivot per-airline series into chart rows: { periodStart, 6E: 101.2, AI: 99.8, … }. */
@@ -181,7 +181,7 @@ function AirfareIndexPage() {
           )}
         </QueryState>
         <p className="mt-3 text-[11px] text-muted-foreground">
-          Illustrative prototype index on DEMO DATA — not an official CPI or MoSPI figure.{" "}
+          Illustrative prototype index on {dataStatusLabel()} — not an official CPI or MoSPI figure.{" "}
           <Link to="/methodology" className="text-heading underline-offset-2 hover:underline">
             Read the methodology
           </Link>

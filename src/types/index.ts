@@ -68,7 +68,7 @@ export interface AirlineSegmentSeries {
   series: IndexObservation[];
 }
 
-export type SourceType = "airline" | "ota";
+export type SourceType = "airline" | "ota" | "gds" | "feed";
 export type SourceHealth = "operational" | "degraded" | "failing" | "not_configured";
 
 export interface DataSourceStatus {

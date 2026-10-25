@@ -1,3 +1,4 @@
+import { dataset } from "@/services/data/mockData";
 import { useState, type ReactNode } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { BookOpen, Database, LayoutDashboard, LineChart, Menu, PanelLeftClose, PanelLeftOpen, Radar, Route as RouteIcon, Settings } from "lucide-react";
@@ -93,7 +94,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <TopBar onOpenMenu={() => setMobileOpen(true)} menuButton={<Menu className="h-5 w-5" />} />
         <main className="flex-1 px-4 py-5 md:px-6 lg:px-8">{children}</main>
         <footer className="border-t px-4 py-3 text-[11px] text-muted-foreground md:px-6 lg:px-8">
-          Prototype for SIH26056. All figures are simulated DEMO DATA and are not official CPI or MoSPI statistics.
+          Prototype for SIH26056. {dataset.mode === "live" ? "Fares are collected from the sources listed on Data Sources." : "All figures are simulated DEMO DATA."} Not official CPI or MoSPI statistics.
         </footer>
       </div>
     </div>

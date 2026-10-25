@@ -28,7 +28,7 @@ export const sourceService = {
             observationsCollected: 0,
             failedAttempts: 0,
             successRate: null,
-            errorSummary: "Not implemented — awaiting source configuration and access approval.",
+            errorSummary: "No data collected yet — add the source credentials or a permitted feed (see README).",
           };
         }
         const rows = raw.filter((o) => o.sourceId === def.id);

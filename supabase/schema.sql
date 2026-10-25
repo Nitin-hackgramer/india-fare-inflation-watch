@@ -76,6 +76,8 @@ insert into data_sources values
   ('src-aix','Air India Express — airline website','airline',true), ('src-akasa','Akasa Air — airline website','airline',true),
   ('src-spicejet','SpiceJet — airline website','airline',true), ('src-ota-a','OTA source A (placeholder)','ota',false),
   ('src-ota-b','OTA source B (placeholder)','ota',false),
+  ('src-travelpayouts','Aviasales Data API (Travelpayouts)','ota',true),
+  ('src-serpapi','Google Flights via SerpApi','ota',true),
   ('src-amadeus','Amadeus Flight Offers (Enterprise API)','gds',true),
   ('src-feed','Permitted partner feed (CSV)','feed',true)
 on conflict do nothing;

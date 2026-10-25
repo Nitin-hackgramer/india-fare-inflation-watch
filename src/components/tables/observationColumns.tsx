@@ -1,7 +1,7 @@
 import type { FareObservation } from "@/types";
 import type { Column } from "./DataTable";
 import type { CsvColumn } from "@/utils/csv";
-import { airlineByCode, routeLabel } from "@/services/data/mockData";
+import { airlineByCode, dataStatusLabel, routeLabel } from "@/services/data/mockData";
 import { formatDate, formatDateTime, formatINR, formatWindow } from "@/utils/format";
 
 export const observationColumns: Column<FareObservation>[] = [
@@ -22,5 +22,5 @@ export const observationCsv: CsvColumn<FareObservation>[] = [
   { header: "advance_days", value: (o) => o.advanceDays },
   { header: "fare_inr", value: (o) => o.fare },
   { header: "collected_at", value: (o) => o.collectedAt },
-  { header: "data_status", value: () => "DEMO DATA" },
+  { header: "data_status", value: dataStatusLabel },
 ];

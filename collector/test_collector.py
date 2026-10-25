@@ -5,7 +5,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from collect import load_feed, lowest_by_airline
+import json
+
+from collect import load_feed, lowest_by_airline, serp_lowest, store_file, tp_lowest
 from select_routes import select
 
 
@@ -18,6 +20,34 @@ class AmadeusParsing(unittest.TestCase):
         got = lowest_by_airline([offer("6E", "5400.00"), offer("6E", "4999.50"), offer("AI", "6100"), {"price": {}}, offer("SG", "abc")])
         self.assertEqual(got, {"6E": 4999.5, "AI": 6100.0})
         self.assertEqual(lowest_by_airline(None), {})
+
+
+class OtherSources(unittest.TestCase):
+    def test_travelpayouts_keeps_cheapest_nonstop(self):
+        items = [{"airline": "6E", "price": 5000, "transfers": 0}, {"airline": "6E", "price": 4500, "transfers": 0},
+                 {"airline": "AI", "price": 3000, "transfers": 1}, {"airline": "QP", "price": "x"}, {}]
+        self.assertEqual(tp_lowest(items), {"6E": 4500.0})
+
+    def test_serpapi_nonstop_only_code_from_flight_number(self):
+        flight = lambda n: {"flight_number": n}
+        data = {"best_flights": [{"flights": [flight("6E 2134")], "price": 5200}],
+                "other_flights": [{"flights": [flight("AI 805")], "price": 6100},
+                                  {"flights": [flight("AI 1"), flight("AI 2")], "price": 100},  # connecting
+                                  {"flights": [flight("6E 99")], "price": 4900}]}
+        self.assertEqual(serp_lowest(data), {"6E": 4900.0, "AI": 6100.0})
+        self.assertEqual(serp_lowest(None), {})
+
+
+class FileStore(unittest.TestCase):
+    def test_merge_does_not_duplicate_same_observation(self):
+        row = {"route_id": "DEL-BOM", "airline_code": "6E", "source_id": "src-travelpayouts", "observed_date": "2026-10-25",
+               "travel_date": "2026-11-01", "advance_days": 7, "fare": 5400.0, "collected_at": "2026-10-25T03:00:00+00:00", "error_code": None}
+        basket = {"routes": [{"id": "DEL-BOM", "origin": "DEL", "destination": "BOM", "originCity": "Delhi", "destinationCity": "Mumbai", "trafficWeight": 1}]}
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "x" / "obs.json"
+            store_file(path, basket, [row])
+            store_file(path, basket, [row, {**row, "collected_at": "2026-10-26T03:00:00+00:00"}])
+            self.assertEqual(len(json.loads(path.read_text())["obs"]), 2)
 
 
 class Feed(unittest.TestCase):

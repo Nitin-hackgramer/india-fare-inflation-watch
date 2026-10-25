@@ -11,18 +11,24 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write # commits public/data/observations.json
+  actions: write # starts the Pages deploy (pushes made with GITHUB_TOKEN do not trigger it)
+
+concurrency:
+  group: collect-fares # runs append to the same file: never in parallel
 
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
+      TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
+      TRAVELPAYOUTS_MARKET: ${{ vars.TRAVELPAYOUTS_MARKET }}
+      SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
       AMADEUS_BASE_URL: ${{ secrets.AMADEUS_BASE_URL }}
       AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
       AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -30,14 +36,24 @@ jobs:
           python-version: "3.12"
       - name: Unit tests
         run: python -m unittest discover collector
-      - name: Collect
+      - name: Collect from every configured source
         run: |
-          if [ -z "$AMADEUS_CLIENT_ID" ]; then
-            echo "::notice::No fare source credentials configured yet - skipping collection."
-            exit 0
-          fi
-          if [ "${{ inputs.dry_run }}" = "true" ]; then
-            python collector/collect.py --source amadeus --dry-run --routes 1
-          else
-            python collector/collect.py --source amadeus
-          fi
+          flag=""
+          [ "${{ github.event_name == 'workflow_dispatch' && inputs.dry_run }}" = "true" ] && flag="--dry-run --routes 1"
+          ran=0
+          if [ -n "$TRAVELPAYOUTS_TOKEN" ]; then python collector/collect.py --source travelpayouts $flag; ran=1; fi
+          # Free tier is ~250 searches/month: 3 routes x 2 windows = 6/day
+          if [ -n "$SERPAPI_KEY" ]; then python collector/collect.py --source serpapi --routes 3 --windows 7,30 $flag; ran=1; fi
+          if [ -n "$AMADEUS_CLIENT_ID" ]; then python collector/collect.py --source amadeus $flag; ran=1; fi
+          [ $ran = 0 ] && echo "::notice::No fare source credentials configured yet - nothing collected."
+          exit 0
+      - name: Commit data and redeploy site
+        run: |
+          [ -n "$(git status --porcelain public/data)" ] || { echo "No new data."; exit 0; }
+          git config user.name "fare-collector"
+          git config user.email "fare-collector@users.noreply.github.com"
+          git add public/data/observations.json
+          git commit -m "data: fare observations $(date -u +%F)"
+          git pull --rebase origin "${GITHUB_REF_NAME}"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+          gh workflow run deploy-pages.yml --ref "${GITHUB_REF_NAME}"

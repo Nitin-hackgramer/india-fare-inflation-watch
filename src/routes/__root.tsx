@@ -8,12 +8,13 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { AppShell } from "@/components/layout/AppShell";
 import { PreferencesProvider } from "@/hooks/usePreferences";
+import { loadLiveData } from "@/services/data/liveData";
 
 function NotFoundComponent() {
   return (
@@ -121,16 +122,33 @@ function RootShell({ children }: { children: ReactNode }) {
   );
 }
 
+/** Waits for the collected-fares file (if any) so every page starts on the right dataset. */
+function LiveDataGate({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    loadLiveData().finally(() => setReady(true));
+  }, []);
+  return ready ? (
+    children
+  ) : (
+    <div role="status" className="flex min-h-screen items-center justify-center text-sm text-muted-foreground">
+      Loading fare data…
+    </div>
+  );
+}
+
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
 
   return (
     <QueryClientProvider client={queryClient}>
       <PreferencesProvider>
-        <AppShell>
-          {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-          <Outlet />
-        </AppShell>
+        <LiveDataGate>
+          <AppShell>
+            {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+            <Outlet />
+          </AppShell>
+        </LiveDataGate>
       </PreferencesProvider>
     </QueryClientProvider>
   );

@@ -18,7 +18,7 @@ import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { AIRLINE_COLORS } from "@/config/chartTheme";
 import { useFares } from "@/hooks/useAirfareData";
 import { usePreferences } from "@/hooks/usePreferences";
-import { ADVANCE_WINDOWS, AIRLINES, CITIES, DEMO_END_DATE, DEMO_START_DATE, ROUTES, airlineByCode, routeLabel } from "@/services/data/mockData";
+import { ADVANCE_WINDOWS, AIRLINES, CITIES, ROUTES, dataset, airlineByCode, routeLabel } from "@/services/data/mockData";
 import { rangeToDates } from "@/services/data/mockRepository";
 import type { AdvanceWindow, DateRange, FareFilter, FareObservation } from "@/types";
 import { addDays } from "@/utils/date";
@@ -106,8 +106,8 @@ function RouteExplorer() {
                 id="re-travel"
                 type="date"
                 className="h-8 text-xs"
-                min={addDays(DEMO_START_DATE, 1)}
-                max={addDays(DEMO_END_DATE, 45)}
+                min={addDays(dataset.start, 1)}
+                max={addDays(dataset.end, 45)}
                 value={f.travelDate}
                 onChange={(e) => set("travelDate", e.target.value)}
               />

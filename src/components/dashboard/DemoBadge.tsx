@@ -1,8 +1,8 @@
-import { appConfig } from "@/config/appConfig";
+import { dataset } from "@/services/data/mockData";
 import { cn } from "@/lib/utils";
 
 export function DemoBadge({ className }: { className?: string }) {
-  const demo = appConfig.useMockData;
+  const demo = dataset.mode === "demo";
   return (
     <span
       className={cn(
@@ -10,10 +10,10 @@ export function DemoBadge({ className }: { className?: string }) {
         demo ? "border-warning/50 bg-warning/15 text-warning-foreground" : "border-success/40 bg-success/10 text-success",
         className,
       )}
-      title={demo ? "Simulated data — not live collection" : "Connected to configured backend"}
+      title={demo ? "Simulated data — not live collection" : "Real fares collected from the sources on the Data Sources page"}
     >
       <span className={cn("h-1.5 w-1.5 rounded-full", demo ? "bg-warning" : "bg-success")} aria-hidden />
-      {demo ? "Demo data" : "Live API"}
+      {demo ? "Demo data" : "Live data"}
     </span>
   );
 }
