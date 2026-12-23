@@ -52,6 +52,13 @@ class OtherSources(unittest.TestCase):
         with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("down")):
             self.assertEqual(collect.http("GET", "https://example.invalid"), (0, None))
 
+    def test_env_file_fills_gaps_only(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / ".env").write_text('# A=no\nA="file"\nB=file\nC=file\n', encoding="utf-8")
+            env = {"B": "real", "C": ""}
+            collect.load_env(Path(d) / ".env", env)
+            self.assertEqual(env, {"A": "file", "B": "real", "C": "file"})
+
 
 class FileStore(unittest.TestCase):
     def test_merge_does_not_duplicate_same_observation(self):

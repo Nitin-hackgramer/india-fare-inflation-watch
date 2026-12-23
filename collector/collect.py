@@ -260,6 +260,15 @@ def supabase(env, table, rows, upsert=False):
             raise SystemExit(f"Supabase write to {table} failed (HTTP {status}). Did you run supabase/schema.sql and 002_collection.sql?")
 
 
+def load_env(path, env):
+    """Fill empty settings from a local .env (KEY=value lines); real environment variables win."""
+    if Path(path).exists():
+        for line in Path(path).read_text(encoding="utf-8-sig").splitlines():
+            k, eq, v = line.partition("=")
+            if eq and not k.lstrip().startswith("#") and not env.get(k.strip()):
+                env[k.strip()] = v.strip().strip("\"'")
+
+
 def need(env, *keys):
     missing = [k for k in keys if not env.get(k)]
     if missing:
@@ -285,6 +294,7 @@ def main():
     ap.add_argument("--dry-run", action="store_true", help="print rows, write nothing")
     args = ap.parse_args()
     env = os.environ
+    load_env(Path(__file__).parents[1] / ".env", env)
     basket = json.loads(ROUTES_FILE.read_text(encoding="utf-8"))
     routes = basket["routes"][: args.routes] if args.routes else basket["routes"]
     windows = tuple(int(w) for w in args.windows.split(",")) if args.windows else ADVANCE_WINDOWS
