@@ -1,4 +1,14 @@
-import { CartesianGrid, Line, LineChart, ReferenceDot, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  CartesianGrid,
+  Line,
+  LineChart,
+  ReferenceDot,
+  ReferenceLine,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import type { IndexObservation } from "@/types";
 import { chartAxis, tooltipStyle } from "@/config/chartTheme";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -17,7 +27,12 @@ export function IndexTrendChart({ data, height = 280, onPointClick, markers }: P
   const { prefs } = usePreferences();
   const marked = markers?.length ? data.filter((d) => markers.includes(d.periodStart)) : [];
   return (
-    <div style={{ height }} role="img" aria-label="Airfare index trend line chart" className={onPointClick ? "cursor-pointer" : undefined}>
+    <div
+      style={{ height }}
+      role="img"
+      aria-label="Airfare index trend line chart"
+      className={onPointClick ? "cursor-pointer" : undefined}
+    >
       <ResponsiveContainer width="100%" height="100%">
         <LineChart
           data={data}
@@ -27,10 +42,27 @@ export function IndexTrendChart({ data, height = 280, onPointClick, markers }: P
             if (p && onPointClick) onPointClick(p);
           }}
         >
-          {prefs.showGrid && <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />}
+          {prefs.showGrid && (
+            <CartesianGrid stroke="var(--border)" strokeDasharray="3 3" vertical={false} />
+          )}
           <XAxis dataKey="periodLabel" {...chartAxis} minTickGap={24} />
-          <YAxis {...chartAxis} domain={["auto", "auto"]} width={48} tickFormatter={(v: number) => v.toFixed(0)} />
-          <ReferenceLine y={100} stroke="var(--muted-foreground)" strokeDasharray="4 4" label={{ value: "Base = 100", fontSize: 10, fill: "var(--muted-foreground)", position: "insideTopLeft" }} />
+          <YAxis
+            {...chartAxis}
+            domain={["auto", "auto"]}
+            width={48}
+            tickFormatter={(v: number) => v.toFixed(0)}
+          />
+          <ReferenceLine
+            y={100}
+            stroke="var(--muted-foreground)"
+            strokeDasharray="4 4"
+            label={{
+              value: "Base = 100",
+              fontSize: 10,
+              fill: "var(--muted-foreground)",
+              position: "insideTopLeft",
+            }}
+          />
           <Tooltip
             {...tooltipStyle}
             formatter={(v: number, _n, item) => [
@@ -48,7 +80,15 @@ export function IndexTrendChart({ data, height = 280, onPointClick, markers }: P
             isAnimationActive={false}
           />
           {marked.map((d) => (
-            <ReferenceDot key={d.periodStart} x={d.periodLabel} y={d.value} r={5} fill="var(--destructive)" stroke="var(--card)" strokeWidth={2} />
+            <ReferenceDot
+              key={d.periodStart}
+              x={d.periodLabel}
+              y={d.value}
+              r={5}
+              fill="var(--destructive)"
+              stroke="var(--card)"
+              strokeWidth={2}
+            />
           ))}
         </LineChart>
       </ResponsiveContainer>

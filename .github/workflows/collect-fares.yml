@@ -25,6 +25,7 @@ jobs:
       TRAVELPAYOUTS_TOKEN: ${{ secrets.TRAVELPAYOUTS_TOKEN }}
       TRAVELPAYOUTS_MARKET: ${{ vars.TRAVELPAYOUTS_MARKET }}
       SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
+      IGNAV_API_KEY: ${{ secrets.IGNAV_API_KEY }}
       AMADEUS_BASE_URL: ${{ secrets.AMADEUS_BASE_URL }}
       AMADEUS_CLIENT_ID: ${{ secrets.AMADEUS_CLIENT_ID }}
       AMADEUS_CLIENT_SECRET: ${{ secrets.AMADEUS_CLIENT_SECRET }}
@@ -44,6 +45,8 @@ jobs:
           if [ -n "$TRAVELPAYOUTS_TOKEN" ]; then python collector/collect.py --source travelpayouts $flag; ran=1; fi
           # Free tier is ~250 searches/month: 3 routes x 2 windows = 6/day
           if [ -n "$SERPAPI_KEY" ]; then python collector/collect.py --source serpapi --routes 3 --windows 7,30 $flag; ran=1; fi
+          # 1,000 free requests once: 3 routes x 5 windows = 15/day, about 66 days
+          if [ -n "$IGNAV_API_KEY" ]; then python collector/collect.py --source ignav --routes 3 $flag; ran=1; fi
           if [ -n "$AMADEUS_CLIENT_ID" ]; then python collector/collect.py --source amadeus $flag; ran=1; fi
           [ $ran = 0 ] && echo "::notice::No fare source credentials configured yet - nothing collected."
           exit 0

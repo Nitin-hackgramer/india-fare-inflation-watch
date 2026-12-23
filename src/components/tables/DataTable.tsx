@@ -20,7 +20,14 @@ interface Props<T> {
   caption: string;
 }
 
-export function DataTable<T>({ rows, columns, getRowId, pageSize = 10, initialSort, caption }: Props<T>) {
+export function DataTable<T>({
+  rows,
+  columns,
+  getRowId,
+  pageSize = 10,
+  initialSort,
+  caption,
+}: Props<T>) {
   const [sort, setSort] = useState(initialSort);
   const [page, setPage] = useState(0);
 
@@ -43,7 +50,9 @@ export function DataTable<T>({ rows, columns, getRowId, pageSize = 10, initialSo
   const visible = sorted.slice(current * pageSize, current * pageSize + pageSize);
 
   const toggle = (key: string) =>
-    setSort((s) => (s?.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" }));
+    setSort((s) =>
+      s?.key === key ? { key, dir: s.dir === "asc" ? "desc" : "asc" } : { key, dir: "desc" },
+    );
 
   return (
     <div>
@@ -59,11 +68,23 @@ export function DataTable<T>({ rows, columns, getRowId, pageSize = 10, initialSo
                   <th
                     key={c.key}
                     scope="col"
-                    aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined}
-                    className={cn("whitespace-nowrap px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground", c.align === "right" && "text-right")}
+                    aria-sort={
+                      active ? (sort.dir === "asc" ? "ascending" : "descending") : undefined
+                    }
+                    className={cn(
+                      "whitespace-nowrap px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground",
+                      c.align === "right" && "text-right",
+                    )}
                   >
                     {c.sortValue ? (
-                      <button type="button" onClick={() => toggle(c.key)} className={cn("inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring", active && "text-foreground")}>
+                      <button
+                        type="button"
+                        onClick={() => toggle(c.key)}
+                        className={cn(
+                          "inline-flex items-center gap-1 rounded-sm hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          active && "text-foreground",
+                        )}
+                      >
                         {c.header}
                         <Icon className="h-3 w-3" aria-hidden />
                       </button>
@@ -79,7 +100,13 @@ export function DataTable<T>({ rows, columns, getRowId, pageSize = 10, initialSo
             {visible.map((row) => (
               <tr key={getRowId(row)} className="border-b last:border-0 hover:bg-muted/60">
                 {columns.map((c) => (
-                  <td key={c.key} className={cn("whitespace-nowrap px-3 py-2", c.align === "right" && "num text-right")}>
+                  <td
+                    key={c.key}
+                    className={cn(
+                      "whitespace-nowrap px-3 py-2",
+                      c.align === "right" && "num text-right",
+                    )}
+                  >
                     {c.cell(row)}
                   </td>
                 ))}
@@ -90,16 +117,30 @@ export function DataTable<T>({ rows, columns, getRowId, pageSize = 10, initialSo
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
         <span>
-          {sorted.length === 0 ? 0 : current * pageSize + 1}–{Math.min(sorted.length, (current + 1) * pageSize)} of {sorted.length.toLocaleString("en-IN")} rows
+          {sorted.length === 0 ? 0 : current * pageSize + 1}–
+          {Math.min(sorted.length, (current + 1) * pageSize)} of{" "}
+          {sorted.length.toLocaleString("en-IN")} rows
         </span>
         <div className="flex items-center gap-1">
-          <Button variant="outline" size="sm" onClick={() => setPage(current - 1)} disabled={current === 0} aria-label="Previous page">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage(current - 1)}
+            disabled={current === 0}
+            aria-label="Previous page"
+          >
             <ChevronLeft className="h-4 w-4" />
           </Button>
           <span className="px-2">
             Page {current + 1} of {pages}
           </span>
-          <Button variant="outline" size="sm" onClick={() => setPage(current + 1)} disabled={current >= pages - 1} aria-label="Next page">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setPage(current + 1)}
+            disabled={current >= pages - 1}
+            aria-label="Next page"
+          >
             <ChevronRight className="h-4 w-4" />
           </Button>
         </div>

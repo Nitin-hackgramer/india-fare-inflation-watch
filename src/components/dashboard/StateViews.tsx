@@ -27,7 +27,15 @@ export function ErrorState({ message, onRetry }: { message?: string; onRetry?: (
   );
 }
 
-export function EmptyState({ title, description, action }: { title: string; description?: string; action?: ReactNode }) {
+export function EmptyState({
+  title,
+  description,
+  action,
+}: {
+  title: string;
+  description?: string;
+  action?: ReactNode;
+}) {
   return (
     <div className="flex flex-col items-center justify-center gap-2 py-12 text-center">
       <SearchX className="h-5 w-5 text-muted-foreground" aria-hidden />
@@ -68,6 +76,7 @@ export function QueryState<T>({
         onRetry={() => query.refetch()}
       />
     );
-  if (isEmpty?.(query.data)) return <>{empty ?? <EmptyState title="No data for this selection" />}</>;
+  if (isEmpty?.(query.data))
+    return <>{empty ?? <EmptyState title="No data for this selection" />}</>;
   return <>{children(query.data)}</>;
 }

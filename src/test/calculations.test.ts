@@ -23,8 +23,20 @@ const obs = (p: Partial<FareObservation>): FareObservation => ({
 });
 
 const routes: Route[] = [
-  { id: "AAA-BBB", origin: { code: "AAA", name: "A" }, destination: { code: "BBB", name: "B" }, distanceKm: 1, trafficWeight: 0.75 },
-  { id: "CCC-DDD", origin: { code: "CCC", name: "C" }, destination: { code: "DDD", name: "D" }, distanceKm: 1, trafficWeight: 0.25 },
+  {
+    id: "AAA-BBB",
+    origin: { code: "AAA", name: "A" },
+    destination: { code: "BBB", name: "B" },
+    distanceKm: 1,
+    trafficWeight: 0.75,
+  },
+  {
+    id: "CCC-DDD",
+    origin: { code: "CCC", name: "C" },
+    destination: { code: "DDD", name: "D" },
+    distanceKm: 1,
+    trafficWeight: 0.25,
+  },
 ];
 const base = { from: "2026-01-01", to: "2026-01-01" };
 
@@ -43,7 +55,11 @@ describe("index calculation", () => {
   });
 
   it("re-weights over available routes when a route is missing", () => {
-    const data = [obs({ fare: 1000 }), obs({ routeId: "CCC-DDD", fare: 2000 }), obs({ observedDate: "2026-01-02", fare: 1200 })];
+    const data = [
+      obs({ fare: 1000 }),
+      obs({ routeId: "CCC-DDD", fare: 2000 }),
+      obs({ observedDate: "2026-01-02", fare: 1200 }),
+    ];
     expect(computeDailyIndex(data, routes, { basePeriod: base })[1].value).toBeCloseTo(120);
   });
 
@@ -94,14 +110,20 @@ describe("normalisation and route comparison", () => {
     const rows = filterObservations(data, { origin: "AAA", destination: "BBB", advanceDays: 7 });
     expect(fareStats(rows)).toEqual({ min: 3000, max: 5000, avg: 4000, count: 2 });
     expect(filterObservations(data, { origin: "AAA", airlineCode: "6E" })).toHaveLength(2);
-    expect(fareMatrix(filterObservations(data, { origin: "AAA" }))).toEqual({ "6E": { 7: 3000, 1: 9000 }, AI: { 7: 5000 } });
+    expect(fareMatrix(filterObservations(data, { origin: "AAA" }))).toEqual({
+      "6E": { 7: 3000, 1: 9000 },
+      AI: { 7: 5000 },
+    });
   });
 
   it("CSV export escapes commas and quotes", () => {
-    const csv = toCsv([{ a: 'x,"y"', b: null }], [
-      { header: "a", value: (r) => r.a },
-      { header: "b", value: (r) => r.b },
-    ]);
+    const csv = toCsv(
+      [{ a: 'x,"y"', b: null }],
+      [
+        { header: "a", value: (r) => r.a },
+        { header: "b", value: (r) => r.b },
+      ],
+    );
     expect(csv).toBe('a,b\n"x,""y""",');
   });
 });

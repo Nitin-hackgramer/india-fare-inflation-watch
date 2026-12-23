@@ -28,7 +28,8 @@ export const sourceService = {
             observationsCollected: 0,
             failedAttempts: 0,
             successRate: null,
-            errorSummary: "No data collected yet — add the source credentials or a permitted feed (see README).",
+            errorSummary:
+              "No data collected yet — add the source credentials or a permitted feed (see README).",
           };
         }
         const rows = raw.filter((o) => o.sourceId === def.id);
@@ -49,7 +50,9 @@ export const sourceService = {
           observationsCollected: ok.length,
           failedAttempts: failed.length,
           successRate: rate,
-          errorSummary: topErrors.length ? topErrors.map(([c, n]) => `${c} ×${n}`).join(", ") : null,
+          errorSummary: topErrors.length
+            ? topErrors.map(([c, n]) => `${c} ×${n}`).join(", ")
+            : null,
         };
       });
     });

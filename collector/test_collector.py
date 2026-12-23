@@ -3,12 +3,15 @@ import csv
 import io
 import tempfile
 import unittest
+import urllib.error
 from pathlib import Path
 
 import json
 
-from collect import load_feed, lowest_by_airline, serp_lowest, store_file, tp_lowest
+import collect
+from collect import ignav_lowest, load_feed, lowest_by_airline, serp_lowest, store_file, tp_lowest
 from select_routes import select
+from unittest import mock
 
 
 def offer(code, total):
@@ -36,6 +39,18 @@ class OtherSources(unittest.TestCase):
                                   {"flights": [flight("6E 99")], "price": 4900}]}
         self.assertEqual(serp_lowest(data), {"6E": 4900.0, "AI": 6100.0})
         self.assertEqual(serp_lowest(None), {})
+
+    def test_ignav_keeps_cheapest_nonstop_inr(self):
+        def it(amount, *codes, currency="INR"):
+            return {"price": {"amount": amount, "currency": currency},
+                    "outbound": {"segments": [{"marketing_carrier_code": c} for c in codes]}}
+        data = {"itineraries": [it(5200, "6E"), it(4900, "6E"), it(100, "AI", "AI"), it(60, "AI", currency="USD"), it(6100, "AI"), {}]}
+        self.assertEqual(ignav_lowest(data), {"6E": 4900.0, "AI": 6100.0})
+        self.assertEqual(ignav_lowest(None), {})
+
+    def test_network_error_is_a_failed_attempt_not_a_crash(self):
+        with mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("down")):
+            self.assertEqual(collect.http("GET", "https://example.invalid"), (0, None))
 
 
 class FileStore(unittest.TestCase):

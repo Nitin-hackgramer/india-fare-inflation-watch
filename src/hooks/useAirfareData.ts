@@ -20,13 +20,26 @@ export function useDashboardSummary(range: ReportingRange) {
 }
 
 export const useFareComparisons = (range: ReportingRange) =>
-  useQuery({ queryKey: ["comparisons", range], queryFn: () => airfareService.getComparisons(range), staleTime: STALE });
+  useQuery({
+    queryKey: ["comparisons", range],
+    queryFn: () => airfareService.getComparisons(range),
+    staleTime: STALE,
+  });
 
 export const useRecentObservations = (limit = 50) =>
-  useQuery({ queryKey: ["recent", limit], queryFn: () => airfareService.getRecentObservations(limit), staleTime: STALE });
+  useQuery({
+    queryKey: ["recent", limit],
+    queryFn: () => airfareService.getRecentObservations(limit),
+    staleTime: STALE,
+  });
 
 export const useFares = (filter: FareFilter, enabled = true) =>
-  useQuery({ queryKey: ["fares", filter], queryFn: () => airfareService.getFares(filter), staleTime: STALE, enabled });
+  useQuery({
+    queryKey: ["fares", filter],
+    queryFn: () => airfareService.getFares(filter),
+    staleTime: STALE,
+    enabled,
+  });
 
 export const useIndexHistory = (period: IndexPeriod, range?: DateRange, airlineCode?: string) =>
   useQuery({
@@ -36,10 +49,18 @@ export const useIndexHistory = (period: IndexPeriod, range?: DateRange, airlineC
   });
 
 export const useIndexSnapshot = (period: IndexPeriod) =>
-  useQuery({ queryKey: ["index", period], queryFn: () => indexService.getIndex(period), staleTime: STALE });
+  useQuery({
+    queryKey: ["index", period],
+    queryFn: () => indexService.getIndex(period),
+    staleTime: STALE,
+  });
 
 export const useRouteContributions = (range: DateRange) =>
-  useQuery({ queryKey: ["contributions", range], queryFn: () => indexService.getRouteContributions(range), staleTime: STALE });
+  useQuery({
+    queryKey: ["contributions", range],
+    queryFn: () => indexService.getRouteContributions(range),
+    staleTime: STALE,
+  });
 
 export const useAirlineSegments = (period: IndexPeriod, range: DateRange) =>
   useQuery({
@@ -49,10 +70,18 @@ export const useAirlineSegments = (period: IndexPeriod, range: DateRange) =>
   });
 
 export const useShocks = (range: DateRange) =>
-  useQuery({ queryKey: ["shocks", range], queryFn: () => shockService.getShocks(range), staleTime: STALE });
+  useQuery({
+    queryKey: ["shocks", range],
+    queryFn: () => shockService.getShocks(range),
+    staleTime: STALE,
+  });
 
 export const useRouteRelatives = (period: IndexPeriod, range: DateRange) =>
-  useQuery({ queryKey: ["route-relatives", period, range], queryFn: () => indexService.getRouteRelatives({ period, range }), staleTime: STALE });
+  useQuery({
+    queryKey: ["route-relatives", period, range],
+    queryFn: () => indexService.getRouteRelatives({ period, range }),
+    staleTime: STALE,
+  });
 
 export const useIndexExplanation = (target: { period: IndexPeriod; periodStart: string } | null) =>
   useQuery({
@@ -63,4 +92,8 @@ export const useIndexExplanation = (target: { period: IndexPeriod; periodStart: 
   });
 
 export const useSourcesStatus = () =>
-  useQuery({ queryKey: ["sources"], queryFn: () => sourceService.getSourcesStatus(), staleTime: STALE });
+  useQuery({
+    queryKey: ["sources"],
+    queryFn: () => sourceService.getSourcesStatus(),
+    staleTime: STALE,
+  });

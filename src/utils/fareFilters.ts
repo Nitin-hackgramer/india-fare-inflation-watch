@@ -32,7 +32,10 @@ export function fareStats(obs: FareObservation[]): FareStats | null {
 }
 
 /** Lowest / average / highest fare per group key (e.g. per airline). */
-export function fareStatsBy(obs: FareObservation[], key: (o: FareObservation) => string): Map<string, FareStats> {
+export function fareStatsBy(
+  obs: FareObservation[],
+  key: (o: FareObservation) => string,
+): Map<string, FareStats> {
   const groups = new Map<string, FareObservation[]>();
   for (const o of obs) {
     const k = key(o);
@@ -93,11 +96,18 @@ export function averageBy(
     a.n += 1;
     acc.set(k, a);
   }
-  return [...acc].map(([k, a]) => ({ key: k, label: label(k), value: Math.round(a.sum / a.n), count: a.n }));
+  return [...acc].map(([k, a]) => ({
+    key: k,
+    label: label(k),
+    value: Math.round(a.sum / a.n),
+    count: a.n,
+  }));
 }
 
 /** Daily average fare per airline: rows of { date, [airlineCode]: avg }. */
-export function dailyAverageByAirline(obs: FareObservation[]): Array<Record<string, string | number>> {
+export function dailyAverageByAirline(
+  obs: FareObservation[],
+): Array<Record<string, string | number>> {
   const acc = new Map<string, Map<string, { sum: number; n: number }>>();
   for (const o of obs) {
     if (o.fare === null) continue;

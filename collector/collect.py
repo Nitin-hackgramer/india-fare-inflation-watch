@@ -1,6 +1,7 @@
-"""Collect permitted fare observations and store them in Supabase.
+"""Collect real fare observations into public/data/observations.json (or Supabase).
 
-Sources (authorised only — no website scraping):
+Sources (APIs and permitted feeds — this script scrapes no website itself):
+  ignav          Ignav fares API (1,000 free requests once, no card; terms allow storing and publishing fares)
   travelpayouts  Aviasales Data API, free token (cached fares real users searched; coverage varies)
   serpapi        Google Flights via SerpApi (free tier ~250 searches/month: use --routes / --windows)
   amadeus        Amadeus Flight Offers Search (Enterprise API; Self-Service closed 17 Jul 2026)
@@ -12,7 +13,7 @@ Sources (authorised only — no website scraping):
     python collector/collect.py --source csv --csv feed.csv --source-id src-indigo
     python collector/collect.py --source travelpayouts --store supabase       # optional database instead of file
 
-Env: TRAVELPAYOUTS_TOKEN [, TRAVELPAYOUTS_MARKET]   SERPAPI_KEY
+Env: TRAVELPAYOUTS_TOKEN [, TRAVELPAYOUTS_MARKET]   SERPAPI_KEY   IGNAV_API_KEY
      AMADEUS_BASE_URL, AMADEUS_CLIENT_ID, AMADEUS_CLIENT_SECRET
      SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY (only with --store supabase; server-side only)
 One row per route × airline × advance window × run, matching supabase/schema.sql `fare_observations`.
@@ -45,6 +46,9 @@ def http(method, url, headers=None, body=None, timeout=40):
             return r.status, json.loads(raw) if raw else None
     except urllib.error.HTTPError as e:
         return e.code, None
+    except (OSError, ValueError) as e:  # DNS/timeout/reset or invalid JSON: record a failed attempt, keep the run's other fares
+        print(f"Request failed: {type(e).__name__}", file=sys.stderr)
+        return 0, None
 
 
 # ---------- Amadeus ----------
@@ -141,6 +145,32 @@ def serpapi_fetcher(env):
     return fetch
 
 
+# ---------- Ignav ----------
+
+def ignav_lowest(data):
+    """Cheapest non-stop INR fare per marketing airline."""
+    best = {}
+    for it in (data or {}).get("itineraries") or []:
+        try:
+            legs = it["outbound"]["segments"]
+            code, fare, currency = legs[0]["marketing_carrier_code"], float(it["price"]["amount"]), it["price"]["currency"]
+        except (KeyError, IndexError, TypeError, ValueError):
+            continue
+        if len(legs) == 1 and currency == "INR" and fare > 0 and (code not in best or fare < best[code]):
+            best[code] = fare
+    return best
+
+
+def ignav_fetcher(env):
+    def fetch(route, travel):
+        body = json.dumps({"origin": route["origin"], "destination": route["destination"], "departure_date": travel,
+                           "max_stops": 0, "market": "IN"}).encode()
+        status, data = http("POST", "https://ignav.com/api/fares/one-way",
+                            {"X-Api-Key": env["IGNAV_API_KEY"], "Content-Type": "application/json"}, body)
+        return status, ignav_lowest(data) if status == 200 else {}
+    return fetch
+
+
 def collect_live(routes, fetch, source_id, now, windows=ADVANCE_WINDOWS, pause=0.6):
     """One request per route x window; keep the lowest fare per tracked airline; report coverage."""
     rows, seen = [], {}
@@ -151,7 +181,7 @@ def collect_live(routes, fetch, source_id, now, windows=ADVANCE_WINDOWS, pause=0
             stamp = datetime.now(timezone.utc).isoformat()
             for code in TRACKED_AIRLINES:
                 if status != 200:
-                    rows.append(row(route["id"], code, source_id, now, travel, w, None, stamp, f"HTTP_{status}"))
+                    rows.append(row(route["id"], code, source_id, now, travel, w, None, stamp, f"HTTP_{status}" if status else "NETWORK"))
                 elif code in fares:
                     rows.append(row(route["id"], code, source_id, now, travel, w, fares[code], stamp))
                     seen[code] = seen.get(code, 0) + 1
@@ -239,6 +269,7 @@ def need(env, *keys):
 SOURCES = {
     "travelpayouts": (("TRAVELPAYOUTS_TOKEN",), travelpayouts_fetcher),
     "serpapi": (("SERPAPI_KEY",), serpapi_fetcher),
+    "ignav": (("IGNAV_API_KEY",), ignav_fetcher),
     "amadeus": (("AMADEUS_BASE_URL", "AMADEUS_CLIENT_ID", "AMADEUS_CLIENT_SECRET"), amadeus_fetcher),
 }
 

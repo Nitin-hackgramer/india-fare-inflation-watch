@@ -1,6 +1,20 @@
 import { appConfig } from "@/config/appConfig";
-import type { CategoryValue, DashboardMetrics, FareFilter, FareObservation, ReportingRange } from "@/types";
-import { AIRLINES, BASE_PERIOD, ROUTES, SOURCE_DEFINITIONS, airlineByCode, generateRawObservations, routeLabel } from "@/services/data/mockData";
+import type {
+  CategoryValue,
+  DashboardMetrics,
+  FareFilter,
+  FareObservation,
+  ReportingRange,
+} from "@/types";
+import {
+  AIRLINES,
+  BASE_PERIOD,
+  ROUTES,
+  SOURCE_DEFINITIONS,
+  airlineByCode,
+  generateRawObservations,
+  routeLabel,
+} from "@/services/data/mockData";
 import { getDailyIndex, getNormalized, rangeToDates } from "@/services/data/mockRepository";
 import { averageBy, filterObservations } from "@/utils/fareFilters";
 import { changeOverDays } from "@/utils/indexCalculation";
@@ -21,8 +35,12 @@ export const airfareService = {
     return mockResponse(() => {
       const dates = rangeToDates(range);
       const daily = getDailyIndex();
-      const raw = generateRawObservations().filter((o) => inRange(o.observedDate, dates.from, dates.to));
-      const clean = getNormalized().clean.filter((o) => inRange(o.observedDate, dates.from, dates.to));
+      const raw = generateRawObservations().filter((o) =>
+        inRange(o.observedDate, dates.from, dates.to),
+      );
+      const clean = getNormalized().clean.filter((o) =>
+        inRange(o.observedDate, dates.from, dates.to),
+      );
       const lastCollectionAt = raw.reduce((m, o) => (o.collectedAt > m ? o.collectedAt : m), "");
       const successful = raw.filter((o) => o.status === "success").length;
       return {
@@ -38,7 +56,8 @@ export const airfareService = {
         health: {
           successful,
           failed: raw.length - successful,
-          activeSources: new Set(raw.filter((o) => o.status === "success").map((o) => o.sourceId)).size,
+          activeSources: new Set(raw.filter((o) => o.status === "success").map((o) => o.sourceId))
+            .size,
           totalSources: SOURCE_DEFINITIONS.length,
           lastCollectionAt,
         },
@@ -63,16 +82,24 @@ export const airfareService = {
 
   /** Derived comparisons for the overview. Backend: GET /api/v1/fares/comparisons?range= */
   getComparisons(range: ReportingRange): Promise<FareComparisons> {
-    if (!appConfig.useMockData) return apiGet(`${appConfig.endpoints.fares}/comparisons`, { range });
+    if (!appConfig.useMockData)
+      return apiGet(`${appConfig.endpoints.fares}/comparisons`, { range });
     return mockResponse(() => {
       const obs = filterObservations(getNormalized().clean, rangeToDates(range));
-      const order = (keys: string[]) => (a: CategoryValue, b: CategoryValue) => keys.indexOf(a.key) - keys.indexOf(b.key);
+      const order = (keys: string[]) => (a: CategoryValue, b: CategoryValue) =>
+        keys.indexOf(a.key) - keys.indexOf(b.key);
       return {
         byRoute: averageBy(obs, (o) => o.routeId, routeLabel).sort((a, b) => b.value - a.value),
-        byAirline: averageBy(obs, (o) => o.airlineCode, (k) => airlineByCode(k)?.name ?? k).sort(order(AIRLINES.map((a) => a.code))),
-        byWindow: averageBy(obs, (o) => String(o.advanceDays), (k) => formatWindow(Number(k) as 1)).sort(
-          (a, b) => Number(a.key) - Number(b.key),
-        ),
+        byAirline: averageBy(
+          obs,
+          (o) => o.airlineCode,
+          (k) => airlineByCode(k)?.name ?? k,
+        ).sort(order(AIRLINES.map((a) => a.code))),
+        byWindow: averageBy(
+          obs,
+          (o) => String(o.advanceDays),
+          (k) => formatWindow(Number(k) as 1),
+        ).sort((a, b) => Number(a.key) - Number(b.key)),
       };
     });
   },

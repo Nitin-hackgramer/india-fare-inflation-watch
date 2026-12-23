@@ -3,11 +3,21 @@ import { Label } from "@/components/ui/label";
 import type { DateRange } from "@/types";
 import { dataset } from "@/services/data/mockData";
 
-export function DateRangeInputs({ value, onChange, idPrefix }: { value: DateRange; onChange: (r: DateRange) => void; idPrefix: string }) {
+export function DateRangeInputs({
+  value,
+  onChange,
+  idPrefix,
+}: {
+  value: DateRange;
+  onChange: (r: DateRange) => void;
+  idPrefix: string;
+}) {
   return (
     <div className="flex flex-wrap items-end gap-2">
       <div className="grid gap-1">
-        <Label htmlFor={`${idPrefix}-from`} className="text-xs text-muted-foreground">From</Label>
+        <Label htmlFor={`${idPrefix}-from`} className="text-xs text-muted-foreground">
+          From
+        </Label>
         <Input
           id={`${idPrefix}-from`}
           type="date"
@@ -19,7 +29,9 @@ export function DateRangeInputs({ value, onChange, idPrefix }: { value: DateRang
         />
       </div>
       <div className="grid gap-1">
-        <Label htmlFor={`${idPrefix}-to`} className="text-xs text-muted-foreground">To</Label>
+        <Label htmlFor={`${idPrefix}-to`} className="text-xs text-muted-foreground">
+          To
+        </Label>
         <Input
           id={`${idPrefix}-to`}
           type="date"

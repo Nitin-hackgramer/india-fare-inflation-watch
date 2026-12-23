@@ -5,6 +5,7 @@ alter table data_sources add constraint data_sources_type_check check (type in (
 insert into data_sources values
   ('src-travelpayouts','Aviasales Data API (Travelpayouts)','ota',true),
   ('src-serpapi','Google Flights via SerpApi','ota',true),
+  ('src-ignav','Ignav fares API','ota',true),
   ('src-amadeus','Amadeus Flight Offers (Enterprise API)','gds',true),
   ('src-feed','Permitted partner feed (CSV)','feed',true)
 on conflict do nothing;

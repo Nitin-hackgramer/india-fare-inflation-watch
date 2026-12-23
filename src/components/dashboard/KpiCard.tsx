@@ -14,10 +14,25 @@ interface KpiCardProps {
   highlight?: boolean;
 }
 
-export function KpiCard({ label, value, hint, icon: Icon, trend, loading, highlight }: KpiCardProps) {
-  const TrendIcon = trend === undefined || trend === null || trend === 0 ? Minus : trend > 0 ? ArrowUpRight : ArrowDownRight;
+export function KpiCard({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  trend,
+  loading,
+  highlight,
+}: KpiCardProps) {
+  const TrendIcon =
+    trend === undefined || trend === null || trend === 0
+      ? Minus
+      : trend > 0
+        ? ArrowUpRight
+        : ArrowDownRight;
   return (
-    <div className={cn("rounded-md border bg-card p-4", highlight && "border-l-2 border-l-primary")}>
+    <div
+      className={cn("rounded-md border bg-card p-4", highlight && "border-l-2 border-l-primary")}
+    >
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
         <Icon className="h-4 w-4 text-muted-foreground" aria-hidden />
@@ -29,7 +44,10 @@ export function KpiCard({ label, value, hint, icon: Icon, trend, loading, highli
           {trend !== undefined && (
             <TrendIcon
               aria-hidden
-              className={cn("h-4 w-4 self-center", trend && trend > 0 ? "text-primary" : "text-success")}
+              className={cn(
+                "h-4 w-4 self-center",
+                trend && trend > 0 ? "text-primary" : "text-success",
+              )}
             />
           )}
           <span className="num text-2xl font-semibold text-foreground">{value}</span>

@@ -2,7 +2,12 @@ import { describe, expect, it } from "vitest";
 import type { FareObservation } from "@/types";
 import type { PeriodRelatives, Route } from "@/types";
 import { detectShocks } from "@/utils/shockDetection";
-import { aggregateRouteRelatives, aggregateIndex, explainIndexChange, simulateIndex } from "@/utils/indexCalculation";
+import {
+  aggregateRouteRelatives,
+  aggregateIndex,
+  explainIndexChange,
+  simulateIndex,
+} from "@/utils/indexCalculation";
 import { ROUTES } from "@/services/data/mockData";
 import { getDailyIndex } from "@/services/data/mockRepository";
 import { addDays } from "@/utils/date";
@@ -58,7 +63,9 @@ describe("shock detection", () => {
   });
 
   it("tolerates missing days inside the lookback window", () => {
-    const { shocks } = detectShocks(series([5000, null, 5050, 4980, null, 5020, 4990, 5010, 5040, null, 7000]));
+    const { shocks } = detectShocks(
+      series([5000, null, 5050, 4980, null, 5020, 4990, 5010, 5040, null, 7000]),
+    );
     expect(shocks).toHaveLength(1);
   });
 
@@ -77,22 +84,53 @@ describe("shock detection", () => {
       DEMO_SHOCK_EVENTS.find((e) => {
         const from = addDays(DEMO_START_DATE, e.day);
         const to = addDays(DEMO_START_DATE, e.day + e.days - 1);
-        return e.routeId === s.routeId && (!e.airlineCode || e.airlineCode === s.airlineCode) && s.observedDate >= from && s.observedDate <= to;
+        return (
+          e.routeId === s.routeId &&
+          (!e.airlineCode || e.airlineCode === s.airlineCode) &&
+          s.observedDate >= from &&
+          s.observedDate <= to
+        );
       });
-    const strays = shocks.filter((s) => !eventFor(s)).map((s) => `${s.routeId} ${s.airlineCode} ${s.observedDate} ${s.changePct.toFixed(1)}% z=${s.robustZ.toFixed(1)}`);
+    const strays = shocks
+      .filter((s) => !eventFor(s))
+      .map(
+        (s) =>
+          `${s.routeId} ${s.airlineCode} ${s.observedDate} ${s.changePct.toFixed(1)}% z=${s.robustZ.toFixed(1)}`,
+      );
     expect(strays).toEqual([]);
     for (const e of DEMO_SHOCK_EVENTS) {
       const day = addDays(DEMO_START_DATE, e.day);
-      expect(shocks.some((s) => s.routeId === e.routeId && s.observedDate === day), `${e.routeId} on ${day}`).toBe(true);
+      expect(
+        shocks.some((s) => s.routeId === e.routeId && s.observedDate === day),
+        `${e.routeId} on ${day}`,
+      ).toBe(true);
     }
   });
 });
 
 const routes: Route[] = [
-  { id: "A-B", origin: { code: "A", name: "A" }, destination: { code: "B", name: "B" }, distanceKm: 1, trafficWeight: 0.6 },
-  { id: "C-D", origin: { code: "C", name: "C" }, destination: { code: "D", name: "D" }, distanceKm: 1, trafficWeight: 0.4 },
+  {
+    id: "A-B",
+    origin: { code: "A", name: "A" },
+    destination: { code: "B", name: "B" },
+    distanceKm: 1,
+    trafficWeight: 0.6,
+  },
+  {
+    id: "C-D",
+    origin: { code: "C", name: "C" },
+    destination: { code: "D", name: "D" },
+    distanceKm: 1,
+    trafficWeight: 0.4,
+  },
 ];
-const pr = (start: string, rel: Record<string, number>, value: number): PeriodRelatives => ({ periodStart: start, periodLabel: start, value, routeRelatives: rel, observationCount: 10 });
+const pr = (start: string, rel: Record<string, number>, value: number): PeriodRelatives => ({
+  periodStart: start,
+  periodLabel: start,
+  value,
+  routeRelatives: rel,
+  observationCount: 10,
+});
 
 describe("explain this change", () => {
   it("contributions are weight × relative change and sum to the index move", () => {

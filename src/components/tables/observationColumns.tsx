@@ -5,12 +5,43 @@ import { airlineByCode, dataStatusLabel, routeLabel } from "@/services/data/mock
 import { formatDate, formatDateTime, formatINR, formatWindow } from "@/utils/format";
 
 export const observationColumns: Column<FareObservation>[] = [
-  { key: "route", header: "Route", cell: (o) => <span className="font-medium">{routeLabel(o.routeId)}</span>, sortValue: (o) => o.routeId },
-  { key: "airline", header: "Airline", cell: (o) => airlineByCode(o.airlineCode)?.name ?? o.airlineCode, sortValue: (o) => o.airlineCode },
-  { key: "travel", header: "Travel date", cell: (o) => formatDate(o.travelDate), sortValue: (o) => o.travelDate },
-  { key: "window", header: "Window", cell: (o) => formatWindow(o.advanceDays), sortValue: (o) => o.advanceDays },
-  { key: "fare", header: "Observed fare", cell: (o) => formatINR(o.fare ?? 0), sortValue: (o) => o.fare ?? 0, align: "right" },
-  { key: "collected", header: "Collected at", cell: (o) => <span className="text-muted-foreground">{formatDateTime(o.collectedAt)}</span>, sortValue: (o) => o.collectedAt },
+  {
+    key: "route",
+    header: "Route",
+    cell: (o) => <span className="font-medium">{routeLabel(o.routeId)}</span>,
+    sortValue: (o) => o.routeId,
+  },
+  {
+    key: "airline",
+    header: "Airline",
+    cell: (o) => airlineByCode(o.airlineCode)?.name ?? o.airlineCode,
+    sortValue: (o) => o.airlineCode,
+  },
+  {
+    key: "travel",
+    header: "Travel date",
+    cell: (o) => formatDate(o.travelDate),
+    sortValue: (o) => o.travelDate,
+  },
+  {
+    key: "window",
+    header: "Window",
+    cell: (o) => formatWindow(o.advanceDays),
+    sortValue: (o) => o.advanceDays,
+  },
+  {
+    key: "fare",
+    header: "Observed fare",
+    cell: (o) => formatINR(o.fare ?? 0),
+    sortValue: (o) => o.fare ?? 0,
+    align: "right",
+  },
+  {
+    key: "collected",
+    header: "Collected at",
+    cell: (o) => <span className="text-muted-foreground">{formatDateTime(o.collectedAt)}</span>,
+    sortValue: (o) => o.collectedAt,
+  },
 ];
 
 export const observationCsv: CsvColumn<FareObservation>[] = [

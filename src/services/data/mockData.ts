@@ -16,7 +16,11 @@ export const BASE_PERIOD = {
 };
 
 /** Active dataset window and mode. Demo by default; liveData.ts switches it to real data. */
-export const dataset = { mode: "demo" as "demo" | "live", start: DEMO_START_DATE, end: DEMO_END_DATE };
+export const dataset = {
+  mode: "demo" as "demo" | "live",
+  start: DEMO_START_DATE,
+  end: DEMO_END_DATE,
+};
 export const dataStatusLabel = () => (dataset.mode === "live" ? "LIVE DATA" : "DEMO DATA");
 
 const city = (code: string, name: string): City => ({ code, name });
@@ -31,12 +35,48 @@ export const CITIES: Record<string, City> = {
 
 /** Illustrative weights approximating relative passenger traffic. */
 export const ROUTES: Route[] = [
-  { id: "DEL-BOM", origin: CITIES.DEL, destination: CITIES.BOM, distanceKm: 1148, trafficWeight: 0.26 },
-  { id: "DEL-BLR", origin: CITIES.DEL, destination: CITIES.BLR, distanceKm: 1740, trafficWeight: 0.21 },
-  { id: "BOM-BLR", origin: CITIES.BOM, destination: CITIES.BLR, distanceKm: 842, trafficWeight: 0.17 },
-  { id: "DEL-CCU", origin: CITIES.DEL, destination: CITIES.CCU, distanceKm: 1305, trafficWeight: 0.12 },
-  { id: "BLR-HYD", origin: CITIES.BLR, destination: CITIES.HYD, distanceKm: 500, trafficWeight: 0.11 },
-  { id: "MAA-DEL", origin: CITIES.MAA, destination: CITIES.DEL, distanceKm: 1760, trafficWeight: 0.13 },
+  {
+    id: "DEL-BOM",
+    origin: CITIES.DEL,
+    destination: CITIES.BOM,
+    distanceKm: 1148,
+    trafficWeight: 0.26,
+  },
+  {
+    id: "DEL-BLR",
+    origin: CITIES.DEL,
+    destination: CITIES.BLR,
+    distanceKm: 1740,
+    trafficWeight: 0.21,
+  },
+  {
+    id: "BOM-BLR",
+    origin: CITIES.BOM,
+    destination: CITIES.BLR,
+    distanceKm: 842,
+    trafficWeight: 0.17,
+  },
+  {
+    id: "DEL-CCU",
+    origin: CITIES.DEL,
+    destination: CITIES.CCU,
+    distanceKm: 1305,
+    trafficWeight: 0.12,
+  },
+  {
+    id: "BLR-HYD",
+    origin: CITIES.BLR,
+    destination: CITIES.HYD,
+    distanceKm: 500,
+    trafficWeight: 0.11,
+  },
+  {
+    id: "MAA-DEL",
+    origin: CITIES.MAA,
+    destination: CITIES.DEL,
+    distanceKm: 1760,
+    trafficWeight: 0.13,
+  },
 ];
 
 const ROUTE_BASE_FARE: Record<string, number> = {
@@ -59,7 +99,13 @@ export const AIRLINES: Airline[] = [
 const AIRLINE_FACTOR: Record<string, number> = { "6E": 1, AI: 1.12, IX: 0.93, QP: 0.97, SG: 0.95 };
 
 export const ADVANCE_WINDOWS: AdvanceWindow[] = [1, 7, 15, 30, 45];
-const WINDOW_FACTOR: Record<AdvanceWindow, number> = { 1: 1.58, 7: 1.21, 15: 1.0, 30: 0.9, 45: 0.85 };
+const WINDOW_FACTOR: Record<AdvanceWindow, number> = {
+  1: 1.58,
+  7: 1.21,
+  15: 1.0,
+  30: 0.9,
+  45: 0.85,
+};
 
 export interface SourceDefinition {
   id: string;
@@ -70,13 +116,55 @@ export interface SourceDefinition {
 }
 
 export const SOURCE_DEFINITIONS: SourceDefinition[] = [
-  { id: "src-indigo", name: "IndiGo — airline website", type: "airline", configured: true, failureRate: 0.022 },
-  { id: "src-airindia", name: "Air India — airline website", type: "airline", configured: true, failureRate: 0.03 },
-  { id: "src-aix", name: "Air India Express — airline website", type: "airline", configured: true, failureRate: 0.045 },
-  { id: "src-akasa", name: "Akasa Air — airline website", type: "airline", configured: true, failureRate: 0.028 },
-  { id: "src-spicejet", name: "SpiceJet — airline website", type: "airline", configured: true, failureRate: 0.14 },
-  { id: "src-ota-a", name: "OTA source A (placeholder)", type: "ota", configured: false, failureRate: 0 },
-  { id: "src-ota-b", name: "OTA source B (placeholder)", type: "ota", configured: false, failureRate: 0 },
+  {
+    id: "src-indigo",
+    name: "IndiGo — airline website",
+    type: "airline",
+    configured: true,
+    failureRate: 0.022,
+  },
+  {
+    id: "src-airindia",
+    name: "Air India — airline website",
+    type: "airline",
+    configured: true,
+    failureRate: 0.03,
+  },
+  {
+    id: "src-aix",
+    name: "Air India Express — airline website",
+    type: "airline",
+    configured: true,
+    failureRate: 0.045,
+  },
+  {
+    id: "src-akasa",
+    name: "Akasa Air — airline website",
+    type: "airline",
+    configured: true,
+    failureRate: 0.028,
+  },
+  {
+    id: "src-spicejet",
+    name: "SpiceJet — airline website",
+    type: "airline",
+    configured: true,
+    failureRate: 0.14,
+  },
+  {
+    id: "src-ota-a",
+    name: "OTA source A (placeholder)",
+    type: "ota",
+    configured: false,
+    failureRate: 0,
+  },
+  {
+    id: "src-ota-b",
+    name: "OTA source B (placeholder)",
+    type: "ota",
+    configured: false,
+    failureRate: 0,
+  },
 ];
 
 /**
@@ -84,7 +172,13 @@ export const SOURCE_DEFINITIONS: SourceDefinition[] = [
  * `day` is the index into the 180-day window; `factor` multiplies the simulated fare.
  * These are invented scenarios, not real-world events.
  */
-export const DEMO_SHOCK_EVENTS: { routeId: string; airlineCode?: string; day: number; days: number; factor: number }[] = [
+export const DEMO_SHOCK_EVENTS: {
+  routeId: string;
+  airlineCode?: string;
+  day: number;
+  days: number;
+  factor: number;
+}[] = [
   { routeId: "DEL-BOM", day: 173, days: 2, factor: 1.24 }, // route-wide surge, visibly moves the index
   { routeId: "MAA-DEL", airlineCode: "QP", day: 177, days: 1, factor: 1.3 },
   { routeId: "BLR-HYD", airlineCode: "SG", day: 166, days: 1, factor: 0.7 }, // flash-sale style drop
@@ -93,11 +187,17 @@ export const DEMO_SHOCK_EVENTS: { routeId: string; airlineCode?: string; day: nu
 ];
 
 function shockFactor(routeId: string, airlineCode: string, day: number): number {
-  const e = DEMO_SHOCK_EVENTS.find((s) => s.routeId === routeId && (!s.airlineCode || s.airlineCode === airlineCode) && day >= s.day && day < s.day + s.days);
+  const e = DEMO_SHOCK_EVENTS.find(
+    (s) =>
+      s.routeId === routeId &&
+      (!s.airlineCode || s.airlineCode === airlineCode) &&
+      day >= s.day &&
+      day < s.day + s.days,
+  );
   return e?.factor ?? 1;
 }
 
-const ERROR_CODES =["TIMEOUT", "HTTP_503", "PARSE_ERROR", "NO_FARES_LISTED"];
+const ERROR_CODES = ["TIMEOUT", "HTTP_503", "PARSE_ERROR", "NO_FARES_LISTED"];
 
 function mulberry32(seed: number) {
   let a = seed;
@@ -143,7 +243,13 @@ export function generateRawObservations(): FareObservation[] {
           ).toISOString();
           const failed = rand() < source.failureRate;
           const noise = 1 + (rand() - 0.5) * 0.12;
-          let fare = ROUTE_BASE_FARE[route.id] * AIRLINE_FACTOR[airline.code] * WINDOW_FACTOR[w] * season * noise * shockFactor(route.id, airline.code, d);
+          let fare =
+            ROUTE_BASE_FARE[route.id] *
+            AIRLINE_FACTOR[airline.code] *
+            WINDOW_FACTOR[w] *
+            season *
+            noise *
+            shockFactor(route.id, airline.code, d);
           if (rand() < 0.002) fare *= 3.2; // injected outlier
           const obs: FareObservation = {
             id: `obs-${++seq}`,

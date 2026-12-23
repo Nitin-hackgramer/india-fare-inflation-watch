@@ -17,6 +17,7 @@ export default defineConfig({
     server: { entry: "server" },
     ...(pagesBase && { spa: { enabled: true }, router: { basepath: pagesBase } }),
   },
-  // node-server lets Start prerender the SPA shell; the workflow publishes only .output/public.
-  ...(pagesBase && { nitro: { preset: "node-server" }, vite: { base: pagesBase } }),
+  // No Nitro: Start prerenders the SPA shell itself into dist/client. (Nitro's node-server output
+  // starts a real server when imported, which broke the prerender and hung the build.)
+  ...(pagesBase && { nitro: false, vite: { base: pagesBase } }),
 });

@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+  type ReactNode,
+} from "react";
 import type { IndexPeriod, ReportingRange } from "@/types";
 
 export interface Preferences {
@@ -55,10 +63,16 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     if (loaded) localStorage.setItem(STORAGE_KEY, JSON.stringify(prefs));
   }, [prefs, loaded]);
 
-  const setPref = useCallback<Ctx["setPref"]>((key, value) => setPrefs((p) => ({ ...p, [key]: value })), []);
+  const setPref = useCallback<Ctx["setPref"]>(
+    (key, value) => setPrefs((p) => ({ ...p, [key]: value })),
+    [],
+  );
   const resetPrefs = useCallback(() => setPrefs(DEFAULT_PREFERENCES), []);
 
-  const value = useMemo(() => ({ prefs, setPref, resetPrefs, range, setRange }), [prefs, setPref, resetPrefs, range]);
+  const value = useMemo(
+    () => ({ prefs, setPref, resetPrefs, range, setRange }),
+    [prefs, setPref, resetPrefs, range],
+  );
   return <PreferencesContext.Provider value={value}>{children}</PreferencesContext.Provider>;
 }
 

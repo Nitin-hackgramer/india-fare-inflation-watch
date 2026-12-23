@@ -21,7 +21,10 @@ export function median(values: number[]): number {
  * 3. Remove outliers beyond `madThreshold` robust deviations from the
  *    route × advance-window median (median absolute deviation).
  */
-export function normalizeObservations(raw: FareObservation[], madThreshold = 5): NormalizationResult {
+export function normalizeObservations(
+  raw: FareObservation[],
+  madThreshold = 5,
+): NormalizationResult {
   const successful = raw.filter((o) => o.status === "success" && o.fare !== null);
 
   const byKey = new Map<string, FareObservation>();

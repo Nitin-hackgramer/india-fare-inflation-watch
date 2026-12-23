@@ -78,6 +78,7 @@ insert into data_sources values
   ('src-ota-b','OTA source B (placeholder)','ota',false),
   ('src-travelpayouts','Aviasales Data API (Travelpayouts)','ota',true),
   ('src-serpapi','Google Flights via SerpApi','ota',true),
+  ('src-ignav','Ignav fares API','ota',true),
   ('src-amadeus','Amadeus Flight Offers (Enterprise API)','gds',true),
   ('src-feed','Permitted partner feed (CSV)','feed',true)
 on conflict do nothing;

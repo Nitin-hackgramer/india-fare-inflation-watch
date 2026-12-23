@@ -298,12 +298,14 @@ The site shows **DEMO DATA** until `public/data/observations.json` exists and co
 | --- | --- | --- | --- |
 | [Aviasales Data API](https://support.travelpayouts.com/hc/en-us/articles/203956163) (Travelpayouts) | Free | free token → secret `TRAVELPAYOUTS_TOKEN` | Cached fares real users searched in the last 48 h; India coverage is not guaranteed. Probe first. |
 | Google Flights via [SerpApi](https://serpapi.com/blog/how-to-scrape-google-flights/) | Free tier (~250 searches/month, check their pricing page) | secret `SERPAPI_KEY` | Workflow uses 3 routes × 2 windows = 6 searches/day. |
+| [Ignav](https://ignav.com/docs) (**start here**) | 1,000 free requests once, no card | secret `IGNAV_API_KEY` | India market in INR; [terms](https://ignav.com/terms) allow storing and publishing fares. Indian airline coverage not confirmed: probe first. Workflow uses 3 routes × 5 windows = 15/day, about 66 days. |
 | Amadeus Flight Offers | Enterprise contract only (Self-Service closed 17 Jul 2026) | `AMADEUS_*` secrets | Untested. |
 | Permitted CSV feed | Free | airline / partner permission | `python collector/collect.py --source csv --csv feed.csv --source-id src-indigo` |
 | DGCA city-pair traffic | Free ([ODbL data](https://github.com/Vonter/india-aviation-traffic)) | — | Already used for the route basket and weights (`collector/routes.json`). |
 
 ```sh
-# probe one route, writes nothing (costs a handful of free API calls)
+# probe one route, writes nothing (costs 5 free API calls)
+IGNAV_API_KEY=... python collector/collect.py --source ignav --dry-run --routes 1
 TRAVELPAYOUTS_TOKEN=... python collector/collect.py --source travelpayouts --dry-run --routes 1
 # collect for real
 TRAVELPAYOUTS_TOKEN=... python collector/collect.py --source travelpayouts

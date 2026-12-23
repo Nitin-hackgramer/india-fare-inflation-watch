@@ -74,7 +74,8 @@ export function detectShocks(obs: FareObservation[], rules: ShockRules = SHOCK_R
       const s = Math.max(median(history.map((f) => Math.abs(f - m))) * 1.4826, m * 0.01);
       const z = (o.fare! - m) / s;
       const pct = (o.fare! / m - 1) * 100;
-      if (Math.abs(z) >= rules.zThreshold && Math.abs(pct) >= rules.minChangePct) flags.push({ o, z, pct, base: m, history: history.length });
+      if (Math.abs(z) >= rules.zThreshold && Math.abs(pct) >= rules.minChangePct)
+        flags.push({ o, z, pct, base: m, history: history.length });
     }
   }
 
@@ -107,6 +108,9 @@ export function detectShocks(obs: FareObservation[], rules: ShockRules = SHOCK_R
     };
   });
 
-  shocks.sort((a, b) => b.observedDate.localeCompare(a.observedDate) || Math.abs(b.robustZ) - Math.abs(a.robustZ));
+  shocks.sort(
+    (a, b) =>
+      b.observedDate.localeCompare(a.observedDate) || Math.abs(b.robustZ) - Math.abs(a.robustZ),
+  );
   return { shocks, checked, skippedInsufficientHistory: skipped };
 }

@@ -14,7 +14,8 @@ import { simulateIndex } from "@/utils/indexCalculation";
 import { formatIndex, formatPct } from "@/utils/format";
 import { cn } from "@/lib/utils";
 
-const defaultWeight = (id: string) => Math.round((ROUTES.find((r) => r.id === id)?.trafficWeight ?? 0) * 100);
+const defaultWeight = (id: string) =>
+  Math.round((ROUTES.find((r) => r.id === id)?.trafficWeight ?? 0) * 100);
 
 export function WhatIfSimulator({ period, range }: { period: IndexPeriod; range: DateRange }) {
   const query = useRouteRelatives(period, range);
@@ -36,7 +37,10 @@ function Simulator({ points }: { points: PeriodRelatives[] }) {
   const [farePct, setFarePct] = useState(10);
   const [weightPct, setWeightPct] = useState(defaultWeight(ROUTES[0].id));
 
-  const sim = useMemo(() => simulateIndex(points, ROUTES, { routeId, farePct, weight: weightPct / 100 }), [points, routeId, farePct, weightPct]);
+  const sim = useMemo(
+    () => simulateIndex(points, ROUTES, { routeId, farePct, weight: weightPct / 100 }),
+    [points, routeId, farePct, weightPct],
+  );
   const last = sim[sim.length - 1];
   const diff = last.simulated - last.baseline;
   const others = ROUTES.filter((r) => r.id !== routeId).reduce((s, r) => s + r.trafficWeight, 0);
@@ -66,7 +70,14 @@ function Simulator({ points }: { points: PeriodRelatives[] }) {
             </span>
             <span className="num font-semibold">{formatPct(farePct, 0)}</span>
           </div>
-          <Slider aria-labelledby="sim-fare-label" min={-50} max={50} step={1} value={[farePct]} onValueChange={([v]) => setFarePct(v)} />
+          <Slider
+            aria-labelledby="sim-fare-label"
+            min={-50}
+            max={50}
+            step={1}
+            value={[farePct]}
+            onValueChange={([v]) => setFarePct(v)}
+          />
           <div className="flex justify-between text-[10px] text-muted-foreground">
             <span>−50%</span>
             <span>0</span>
@@ -80,9 +91,18 @@ function Simulator({ points }: { points: PeriodRelatives[] }) {
             </span>
             <span className="num font-semibold">{weightPct}%</span>
           </div>
-          <Slider aria-labelledby="sim-weight-label" min={0} max={60} step={1} value={[weightPct]} onValueChange={([v]) => setWeightPct(v)} />
+          <Slider
+            aria-labelledby="sim-weight-label"
+            min={0}
+            max={60}
+            step={1}
+            value={[weightPct]}
+            onValueChange={([v]) => setWeightPct(v)}
+          />
           <p className="text-[11px] text-muted-foreground">
-            Effective share after re-normalising: <span className="num">{(share * 100).toFixed(1)}%</span>. Demo default {defaultWeight(routeId)}%.
+            Effective share after re-normalising:{" "}
+            <span className="num">{(share * 100).toFixed(1)}%</span>. Default{" "}
+            {defaultWeight(routeId)}%.
           </p>
         </div>
         <Button variant="outline" size="sm" className="h-8 text-xs" onClick={reset}>
@@ -101,12 +121,17 @@ function Simulator({ points }: { points: PeriodRelatives[] }) {
         <p className="text-xs text-muted-foreground">
           {routeLabel(routeId)} route relative:{" "}
           <span className="num text-foreground">
-            {last.routeBaseline === null ? "—" : formatIndex(last.routeBaseline)} → {last.routeSimulated === null ? "—" : formatIndex(last.routeSimulated)}
+            {last.routeBaseline === null ? "—" : formatIndex(last.routeBaseline)} →{" "}
+            {last.routeSimulated === null ? "—" : formatIndex(last.routeSimulated)}
           </span>
           . Scaling every fare on a route by k scales its geometric-mean relative by exactly k.
         </p>
         <MultiLineChart
-          data={sim.map((p) => ({ periodLabel: p.periodLabel, recorded: Number(p.baseline.toFixed(2)), simulated: Number(p.simulated.toFixed(2)) }))}
+          data={sim.map((p) => ({
+            periodLabel: p.periodLabel,
+            recorded: Number(p.baseline.toFixed(2)),
+            simulated: Number(p.simulated.toFixed(2)),
+          }))}
           xKey="periodLabel"
           series={[
             { key: "recorded", label: "Recorded index", color: "var(--chart-2)" },
@@ -124,8 +149,19 @@ function Simulator({ points }: { points: PeriodRelatives[] }) {
 
 function Stat({ label, value, leaf }: { label: string; value: string; leaf?: boolean }) {
   return (
-    <div className={cn("rounded-md border p-2.5", leaf ? "border-leaf-foreground/15 bg-leaf text-leaf-foreground" : "bg-card")}>
-      <dt className={cn("truncate text-[11px]", leaf ? "text-leaf-foreground/80" : "text-muted-foreground")} title={label}>
+    <div
+      className={cn(
+        "rounded-md border p-2.5",
+        leaf ? "border-leaf-foreground/15 bg-leaf text-leaf-foreground" : "bg-card",
+      )}
+    >
+      <dt
+        className={cn(
+          "truncate text-[11px]",
+          leaf ? "text-leaf-foreground/80" : "text-muted-foreground",
+        )}
+        title={label}
+      >
         {label}
       </dt>
       <dd className="num mt-1 text-base font-semibold">{value}</dd>

@@ -1,7 +1,10 @@
 import { appConfig } from "@/config/appConfig";
 
 export class ApiError extends Error {
-  constructor(message: string, public status?: number) {
+  constructor(
+    message: string,
+    public status?: number,
+  ) {
     super(message);
   }
 }
@@ -12,7 +15,8 @@ type Params = Record<string, string | number | undefined>;
 export async function apiGet<T>(path: string, params?: Params): Promise<T> {
   if (!appConfig.apiBaseUrl) throw new ApiError("API base URL is not configured");
   const url = new URL(appConfig.apiBaseUrl + path);
-  for (const [k, v] of Object.entries(params ?? {})) if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
+  for (const [k, v] of Object.entries(params ?? {}))
+    if (v !== undefined && v !== "") url.searchParams.set(k, String(v));
   const res = await fetch(url, { headers: { Accept: "application/json" } });
   if (!res.ok) throw new ApiError(`Request failed (${res.status})`, res.status);
   return (await res.json()) as T;
@@ -32,7 +36,8 @@ export function mockResponse<T>(compute: () => T): Promise<T> {
 }
 
 export async function checkBackendHealth(): Promise<{ ok: boolean; message: string }> {
-  if (!appConfig.apiBaseUrl) return { ok: false, message: "No API base URL configured (VITE_API_BASE_URL)." };
+  if (!appConfig.apiBaseUrl)
+    return { ok: false, message: "No API base URL configured (VITE_API_BASE_URL)." };
   try {
     await apiGet(appConfig.endpoints.health);
     return { ok: true, message: "Backend responded successfully." };

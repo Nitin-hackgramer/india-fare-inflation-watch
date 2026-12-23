@@ -1,7 +1,13 @@
 import type { ReactNode } from "react";
 import { useRouterState } from "@tanstack/react-router";
 import { Clock } from "lucide-react";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { DemoBadge } from "@/components/dashboard/DemoBadge";
 import { usePreferences } from "@/hooks/usePreferences";
@@ -16,15 +22,29 @@ export const RANGE_OPTIONS: { value: ReportingRange; label: string }[] = [
   { value: "180d", label: "Last 180 days" },
 ];
 
-export function TopBar({ onOpenMenu, menuButton }: { onOpenMenu: () => void; menuButton: ReactNode }) {
+export function TopBar({
+  onOpenMenu,
+  menuButton,
+}: {
+  onOpenMenu: () => void;
+  menuButton: ReactNode;
+}) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const title = NAV_ITEMS.find((n) => (n.to === "/" ? pathname === "/" : pathname.startsWith(n.to)))?.label ?? "Airfare Index India";
+  const title =
+    NAV_ITEMS.find((n) => (n.to === "/" ? pathname === "/" : pathname.startsWith(n.to)))?.label ??
+    "Airfare Index India";
   const { range, setRange } = usePreferences();
   const summary = useDashboardSummary(range);
 
   return (
     <header className="sticky top-0 z-20 flex h-14 items-center gap-3 border-b bg-background/95 px-4 backdrop-blur md:px-6 lg:px-8">
-      <Button variant="ghost" size="icon" className="md:hidden" onClick={onOpenMenu} aria-label="Open navigation">
+      <Button
+        variant="ghost"
+        size="icon"
+        className="md:hidden"
+        onClick={onOpenMenu}
+        aria-label="Open navigation"
+      >
         {menuButton}
       </Button>
       <h1 className="truncate text-base font-semibold text-heading md:text-lg">{title}</h1>

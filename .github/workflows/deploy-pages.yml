@@ -26,19 +26,19 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - name: Build static site (demo data, no backend)
+      - name: Build static site (no backend)
         run: npm run build
         env:
           GH_PAGES_BASE: /${{ github.event.repository.name }}/
       - name: Prepare SPA entry points
         run: |
-          cd .output/public
+          cd dist/client
           cp _shell.html index.html
           cp _shell.html 404.html   # GitHub Pages serves this for deep links like /shock-radar
           touch .nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .output/public
+          path: dist/client
 
   deploy:
     needs: build
