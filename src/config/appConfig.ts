@@ -26,8 +26,4 @@ export const appConfig = {
     sourcesStatus: "/api/v1/sources/status",
     health: "/api/v1/health",
   },
-  supabase: {
-    url: (env.VITE_SUPABASE_URL as string | undefined) ?? "",
-    publishableKey: (env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined) ?? "",
-  },
 } as const;

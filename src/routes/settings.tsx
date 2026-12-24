@@ -1,4 +1,4 @@
-import { dataset } from "@/services/data/mockData";
+import { dataset, generateRawObservations } from "@/services/data/mockData";
 import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -19,7 +19,7 @@ export const Route = createFileRoute("/settings")({
   head: () => ({
     meta: [
       { title: "Settings — Airfare Index India" },
-      { name: "description", content: "Display preferences and backend connection status." },
+      { name: "description", content: "Display preferences and data connection status." },
     ],
   }),
   component: Settings,
@@ -52,15 +52,17 @@ function Settings() {
     enabled: Boolean(appConfig.apiBaseUrl),
   });
 
+  const live = dataset.mode === "live";
+  const fares = live ? generateRawObservations().filter((o) => o.fare !== null) : [];
+
   const status = !appConfig.apiBaseUrl
-    ? {
-        icon: CircleSlash,
-        tone: "text-muted-foreground",
-        text:
-          dataset.mode === "live"
-            ? "Not configured — the app is using the collected fares file."
-            : "Not configured — the app is running on built-in DEMO DATA.",
-      }
+    ? live
+      ? { icon: CheckCircle2, tone: "text-success", text: "Connected to the collected fares file." }
+      : {
+          icon: CircleSlash,
+          tone: "text-muted-foreground",
+          text: "No collected fares found. Showing built-in DEMO DATA.",
+        }
     : health.isPending
       ? { icon: RefreshCw, tone: "text-muted-foreground animate-spin", text: "Checking…" }
       : health.data?.ok
@@ -134,8 +136,8 @@ function Settings() {
       </Panel>
 
       <Panel
-        title="Backend connection"
-        description="FastAPI service (planned deployment on Render)."
+        title="Data connection"
+        description="Where the figures on this site come from."
         actions={
           appConfig.apiBaseUrl ? (
             <Button
@@ -155,22 +157,30 @@ function Settings() {
           {status.text}
         </p>
         <dl className="mt-4 grid gap-2 text-xs sm:grid-cols-[180px_1fr]">
-          <dt className="text-muted-foreground">API base URL</dt>
-          <dd className="num break-all">
-            {appConfig.apiBaseUrl || "— (VITE_API_BASE_URL not set)"}
-          </dd>
           <dt className="text-muted-foreground">Data mode</dt>
           <dd>
-            {appConfig.useMockData
-              ? `${dataset.mode === "live" ? "LIVE DATA (collected file)" : "DEMO DATA (mock service)"}`
-              : "Live API"}
+            {!appConfig.useMockData
+              ? "Live API"
+              : live
+                ? "LIVE DATA (collected file)"
+                : "DEMO DATA"}
           </dd>
-          <dt className="text-muted-foreground">Supabase</dt>
-          <dd>
-            {appConfig.supabase.url
-              ? "URL configured"
-              : "Not configured (not required for the demo)"}
-          </dd>
+          {appConfig.apiBaseUrl && (
+            <>
+              <dt className="text-muted-foreground">API base URL</dt>
+              <dd className="num break-all">{appConfig.apiBaseUrl}</dd>
+            </>
+          )}
+          {live && (
+            <>
+              <dt className="text-muted-foreground">Fares collected</dt>
+              <dd className="num">{fares.length}</dd>
+              <dt className="text-muted-foreground">Collection dates</dt>
+              <dd className="num">
+                {dataset.start} to {dataset.end}
+              </dd>
+            </>
+          )}
         </dl>
       </Panel>
     </div>
