@@ -66,7 +66,7 @@ export function CategoryBarChart({
             <XAxis dataKey="label" {...chartAxis} interval={0} tick={{ fontSize: 10 }} />
           )}
           {horizontal ? (
-            <YAxis type="category" dataKey="label" {...chartAxis} width={110} />
+            <YAxis type="category" interval={0} dataKey="label" {...chartAxis} width={110} />
           ) : (
             <YAxis
               {...chartAxis}
