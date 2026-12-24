@@ -151,9 +151,12 @@ function DataSources() {
         <p>
           {dataset.mode === "live" ? (
             <>
-              <strong>LIVE DATA.</strong> Fares come from the authorised sources below, collected
-              daily by collector/collect.py. No website is scraped. A source with no data is not
-              configured yet; an airline missing from a source needs permission or a permitted feed.
+              <strong>LIVE DATA.</strong> Fares come from the sources below, collected daily by
+              collector/collect.py.{" "}
+              {dataset.simulatedHistory &&
+                "Days before collection began are filled with simulated history, listed as its own source. "}
+              A source with no data is not configured yet; an airline missing from a source needs
+              permission or a permitted feed.
             </>
           ) : (
             <>

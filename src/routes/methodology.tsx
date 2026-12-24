@@ -199,7 +199,10 @@ function Methodology() {
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
             {dataset.mode === "live"
-              ? "Fares come from third-party fare APIs and permitted feeds; this project scrapes no airline website itself. Coverage per airline depends on what each source returns."
+              ? "Fares come from third-party fare APIs and permitted feeds; this project scrapes no airline website itself. Coverage per airline depends on what each source returns." +
+                (dataset.simulatedHistory
+                  ? " Days before collection began are simulated backwards from the first real fares, so index history, trends and past alerts are illustrative."
+                  : "")
               : "All figures in this prototype are simulated DEMO DATA. No airline or OTA website is accessed."}
           </li>
           <li>

@@ -1,4 +1,9 @@
-import { dataset, generateRawObservations } from "@/services/data/mockData";
+import {
+  SIMULATED_SOURCE,
+  dataStatusLabel,
+  dataset,
+  generateRawObservations,
+} from "@/services/data/mockData";
 import type { ReactNode } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
@@ -53,7 +58,10 @@ function Settings() {
   });
 
   const live = dataset.mode === "live";
-  const fares = live ? generateRawObservations().filter((o) => o.fare !== null) : [];
+  const fares = live
+    ? generateRawObservations().filter((o) => o.fare !== null && o.sourceId !== SIMULATED_SOURCE)
+    : [];
+  const days = fares.map((o) => o.observedDate).sort();
 
   const status = !appConfig.apiBaseUrl
     ? live
@@ -158,13 +166,7 @@ function Settings() {
         </p>
         <dl className="mt-4 grid gap-2 text-xs sm:grid-cols-[180px_1fr]">
           <dt className="text-muted-foreground">Data mode</dt>
-          <dd>
-            {!appConfig.useMockData
-              ? "Live API"
-              : live
-                ? "LIVE DATA (collected file)"
-                : "DEMO DATA"}
-          </dd>
+          <dd>{!appConfig.useMockData ? "Live API" : live ? dataStatusLabel() : "DEMO DATA"}</dd>
           {appConfig.apiBaseUrl && (
             <>
               <dt className="text-muted-foreground">API base URL</dt>
@@ -173,11 +175,11 @@ function Settings() {
           )}
           {live && (
             <>
-              <dt className="text-muted-foreground">Fares collected</dt>
+              <dt className="text-muted-foreground">Real fares collected</dt>
               <dd className="num">{fares.length}</dd>
               <dt className="text-muted-foreground">Collection dates</dt>
               <dd className="num">
-                {dataset.start} to {dataset.end}
+                {days[0]} to {days[days.length - 1]}
               </dd>
             </>
           )}

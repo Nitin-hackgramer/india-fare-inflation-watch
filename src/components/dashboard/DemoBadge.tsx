@@ -15,14 +15,16 @@ export function DemoBadge({ className }: { className?: string }) {
       title={
         demo
           ? "Simulated data — not live collection"
-          : "Real fares collected from the sources on the Data Sources page"
+          : dataset.simulatedHistory
+            ? "Recent fares are real; earlier history is simulated"
+            : "Real fares collected from the sources on the Data Sources page"
       }
     >
       <span
         className={cn("h-1.5 w-1.5 rounded-full", demo ? "bg-warning" : "bg-success")}
         aria-hidden
       />
-      {demo ? "Demo data" : "Live data"}
+      {demo ? "Demo data" : dataset.simulatedHistory ? "Live + simulated history" : "Live data"}
     </span>
   );
 }

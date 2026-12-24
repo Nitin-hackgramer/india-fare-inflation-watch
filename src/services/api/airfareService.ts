@@ -10,6 +10,7 @@ import {
   AIRLINES,
   BASE_PERIOD,
   ROUTES,
+  SIMULATED_SOURCE,
   SOURCE_DEFINITIONS,
   airlineByCode,
   generateRawObservations,
@@ -35,8 +36,8 @@ export const airfareService = {
     return mockResponse(() => {
       const dates = rangeToDates(range);
       const daily = getDailyIndex();
-      const raw = generateRawObservations().filter((o) =>
-        inRange(o.observedDate, dates.from, dates.to),
+      const raw = generateRawObservations().filter(
+        (o) => o.sourceId !== SIMULATED_SOURCE && inRange(o.observedDate, dates.from, dates.to),
       );
       const clean = getNormalized().clean.filter((o) =>
         inRange(o.observedDate, dates.from, dates.to),

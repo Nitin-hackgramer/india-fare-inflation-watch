@@ -1,7 +1,7 @@
 import type { FareObservation } from "@/types";
 import type { Column } from "./DataTable";
 import type { CsvColumn } from "@/utils/csv";
-import { airlineByCode, dataStatusLabel, routeLabel } from "@/services/data/mockData";
+import { SIMULATED_SOURCE, airlineByCode, dataset, routeLabel } from "@/services/data/mockData";
 import { formatDate, formatDateTime, formatINR, formatWindow } from "@/utils/format";
 
 export const observationColumns: Column<FareObservation>[] = [
@@ -39,7 +39,11 @@ export const observationColumns: Column<FareObservation>[] = [
   {
     key: "collected",
     header: "Collected at",
-    cell: (o) => <span className="text-muted-foreground">{formatDateTime(o.collectedAt)}</span>,
+    cell: (o) => (
+      <span className="text-muted-foreground">
+        {o.sourceId === SIMULATED_SOURCE ? "Simulated" : formatDateTime(o.collectedAt)}
+      </span>
+    ),
     sortValue: (o) => o.collectedAt,
   },
 ];
@@ -53,5 +57,13 @@ export const observationCsv: CsvColumn<FareObservation>[] = [
   { header: "advance_days", value: (o) => o.advanceDays },
   { header: "fare_inr", value: (o) => o.fare },
   { header: "collected_at", value: (o) => o.collectedAt },
-  { header: "data_status", value: dataStatusLabel },
+  {
+    header: "data_status",
+    value: (o) =>
+      o.sourceId === SIMULATED_SOURCE
+        ? "SIMULATED"
+        : dataset.mode === "live"
+          ? "LIVE DATA"
+          : "DEMO DATA",
+  },
 ];

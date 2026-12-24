@@ -178,6 +178,8 @@ function ShockRadar() {
           changes or data issues all look the same here.{" "}
           {dataset.mode === "demo" &&
             "All alerts are on DEMO DATA, including seeded example shocks."}
+          {dataset.simulatedHistory &&
+            "Baselines currently use simulated history, so alerts here are illustrative examples."}
         </p>
       </div>
 

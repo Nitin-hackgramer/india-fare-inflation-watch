@@ -20,8 +20,16 @@ export const dataset = {
   mode: "demo" as "demo" | "live",
   start: DEMO_START_DATE,
   end: DEMO_END_DATE,
+  /** Live mode only: rows with sourceId SIMULATED_SOURCE fill the days before real collection began. */
+  simulatedHistory: false,
 };
-export const dataStatusLabel = () => (dataset.mode === "live" ? "LIVE DATA" : "DEMO DATA");
+export const SIMULATED_SOURCE = "src-simulated";
+export const dataStatusLabel = () =>
+  dataset.mode === "demo"
+    ? "DEMO DATA"
+    : dataset.simulatedHistory
+      ? "LIVE DATA + SIMULATED HISTORY"
+      : "LIVE DATA";
 
 const city = (code: string, name: string): City => ({ code, name });
 export const CITIES: Record<string, City> = {
@@ -199,7 +207,7 @@ function shockFactor(routeId: string, airlineCode: string, day: number): number 
 
 const ERROR_CODES = ["TIMEOUT", "HTTP_503", "PARSE_ERROR", "NO_FARES_LISTED"];
 
-function mulberry32(seed: number) {
+export function mulberry32(seed: number) {
   let a = seed;
   return () => {
     a |= 0;

@@ -140,7 +140,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         <footer className="border-t px-4 py-3 text-[11px] text-muted-foreground md:px-6 lg:px-8">
           Prototype for SIH26056.{" "}
           {dataset.mode === "live"
-            ? "Fares are collected from the sources listed on Data Sources."
+            ? `Latest fares are collected from the sources listed on Data Sources.${dataset.simulatedHistory ? " Earlier history is simulated." : ""}`
             : "All figures are simulated DEMO DATA."}{" "}
           Not official CPI or MoSPI statistics.
         </footer>
